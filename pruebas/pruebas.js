@@ -69,11 +69,16 @@ prueba("campus.json: 22 lugares y aristas con datos completos", () => {
   }
 });
 
-prueba("Puerta del Barrio Chino: solo a pie o en bici, y nunca en ruta accesible", () => {
+prueba("Puerta del Barrio Chino: el auto llega, pero a pie no cuenta como accesible", () => {
   const grafo = Grafo.desdeJSON(campus);
   assert.ok(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie" }));
-  assert.equal(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "vehiculo" }), null);
+  assert.ok(dijkstra(grafo, "FIE", "PUERTA_BARRIO", { medio: "vehiculo" }));
   assert.equal(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie", accesible: true }), null);
+});
+
+prueba("En vehículo se puede llegar a todos los lugares", () => {
+  const alcanzables = Grafo.desdeJSON(campus).alcanzables("PUERTA_PRINCIPAL", { medio: "vehiculo" });
+  for (const nodo of campus.nodos) assert.ok(alcanzables.has(nodo.id), nodo.id);
 });
 
 prueba("Campus: Dijkstra coincide con Floyd-Warshall en todos los pares", () => {

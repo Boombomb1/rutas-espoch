@@ -176,6 +176,7 @@ function mostrarRuta(ruta, filtro) {
     </div>
     <p id="compartir-estado" class="resumen__nota" role="status" hidden></p>
     ${htmlNotaUbicacion()}
+    ${htmlNotaPuerta(ruta, filtro)}
   `;
   conectarBotonCambiar();
   $("compartir").addEventListener("click", () => compartirRuta(ruta, filtro));
@@ -197,6 +198,13 @@ function mostrarRuta(ruta, filtro) {
 
   const punto = campoOrigen.value === MI_UBICACION && estaEnCampus() ? [ubicacion.lat, ubicacion.lng] : null;
   capaRuta = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
+}
+
+/** En vehículo se puede llegar a una puerta peatonal, pero no cruzarla: hay que decirlo. */
+function htmlNotaPuerta(ruta, { medio }) {
+  if (medio !== "vehiculo") return "";
+  const puerta = [ruta.nodos[0], ruta.nodos.at(-1)].map((id) => grafo.nodos.get(id)).find((nodo) => nodo.soloPeatonal);
+  return puerta ? `<p class="resumen__nota">${puerta.nombre}: el auto llega hasta ahí, pero no puede cruzar. Es solo peatonal.</p>` : "";
 }
 
 /** Mensaje cuando los puntos no están conectados con las opciones elegidas. */

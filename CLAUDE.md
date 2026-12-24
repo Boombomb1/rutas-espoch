@@ -87,7 +87,7 @@ proyecto_est/
 ```
 
 Cada nodo tiene además `corto` (nombre para el mapa), a veces `alias` (otras palabras para el
-buscador) y cada arista `trazo` (puntos `[lat, lng]`
+buscador) y `soloPeatonal` si es una puerta a la que el auto llega pero que no puede cruzar y cada arista `trazo` (puntos `[lat, lng]`
 por donde pasa el camino, para dibujarla). Los nodos de tipo `cruce` solo conectan caminos: no
 se pueden elegir como origen o destino.
 
