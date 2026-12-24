@@ -383,3 +383,9 @@ function formatearDistancia(metros) {
 function formatearTiempo(segundos) {
   return `${Math.max(1, Math.ceil(segundos / 60))} min`;
 }
+
+/* ---------- App instalable ---------- */
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch((error) => console.error(error));
+}

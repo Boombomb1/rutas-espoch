@@ -59,9 +59,13 @@ proyecto_est/
 │   ├── grafo.js         clase Grafo (lista de adyacencia)
 │   ├── minheap.js       cola de prioridad
 │   ├── dijkstra.js      ruta más corta
+│   ├── ubicacion.js     GPS y nodo más cercano
 │   ├── mapa.js          Leaflet: dibujar nodos, aristas y la ruta
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
+├── pruebas/pruebas.js   pruebas en consola (node pruebas/pruebas.js)
+├── vendor/              Leaflet y la letra, guardados en el proyecto
+├── PRODUCT.md, DESIGN.md  usuarios y decisiones de diseño
 ├── manifest.webmanifest
 ├── service-worker.js
 └── icons/               íconos 192 y 512 px
@@ -81,6 +85,10 @@ proyecto_est/
 }
 ```
 
+Cada nodo tiene además `corto` (nombre para el mapa) y cada arista `trazo` (puntos `[lat, lng]`
+por donde pasa el camino, para dibujarla). Los nodos de tipo `cruce` solo conectan caminos: no
+se pueden elegir como origen o destino.
+
 Las aristas son no dirigidas salvo que tengan `"dirigida": true` (calles de un solo sentido).
 Las coordenadas de ejemplo son aproximadas: el grupo debe tomarlas reales en el campus o
 en OpenStreetMap.
@@ -94,8 +102,8 @@ en OpenStreetMap.
 - [x] 5. Dibujar la ruta en el mapa con distancia y tiempo estimado
 - [x] 6. Selector de medio de transporte y casilla de accesibilidad
 - [x] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
-- [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone
-- [ ] 9. Convertir en PWA (manifest + service worker + íconos)
+- [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (falta activar Pages y probar en celulares reales)
+- [x] 9. Convertir en PWA (manifest + service worker + íconos)
 - [ ] 10. Completar el campus real (todos los edificios y caminos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
 

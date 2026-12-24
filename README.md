@@ -15,3 +15,36 @@ En el celular: abrir el link y elegir "Agregar a pantalla de inicio".
 ## Correr en la PC
 
 Abrir la carpeta en VS Code y usar la extensión Live Server sobre `index.html`.
+
+Desde la terminal también sirve `python -m http.server 8000` y abrir http://localhost:8000.
+No funciona abriendo `index.html` con doble clic, porque el navegador bloquea los módulos.
+
+## Cómo funciona
+
+| Archivo | Qué hace |
+|---|---|
+| `js/grafo.js` | Clase `Grafo` con lista de adyacencia, filtro por medio y accesibilidad, y BFS |
+| `js/minheap.js` | Cola de prioridad `MinHeap` sobre un arreglo |
+| `js/dijkstra.js` | Ruta más rápida. Peso = distancia / velocidad del medio |
+| `js/ubicacion.js` | GPS y nodo más cercano |
+| `js/mapa.js` | Dibujo con Leaflet |
+| `js/app.js` | Interfaz |
+| `data/campus.json` | 15 lugares, 8 cruces y los caminos entre ellos |
+
+El botón de nodos conectados, arriba a la derecha, muestra el grafo sobre el mapa. Los caminos
+punteados son los que se evitan con la ruta accesible.
+
+Velocidades usadas: a pie 1,3 m/s, bicicleta 4,2 m/s y vehículo 5,6 m/s.
+
+## Pruebas
+
+Con Node.js instalado: `node pruebas/pruebas.js`. Comparan Dijkstra con Floyd-Warshall en todos
+los pares de nodos.
+
+## Datos
+
+Coordenadas y distancias calculadas a partir de OpenStreetMap (© colaboradores de OpenStreetMap,
+licencia ODbL). La accesibilidad es una estimación: los senderos se marcaron como no accesibles
+y falta confirmarlo en el campus.
+
+Mapa: Leaflet (BSD-2). Íconos: Lucide (ISC). Letra: Atkinson Hyperlegible.
