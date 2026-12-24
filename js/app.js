@@ -8,11 +8,13 @@ import {
   resaltarExtremos, icono,
 } from "./mapa.js";
 import { obtenerUbicacion, nodoMasCercano } from "./ubicacion.js";
+import { crearBuscador } from "./buscador.js";
 
 const $ = (id) => document.getElementById(id);
 const panel = $("panel");
-const selOrigen = $("origen");
-const selDestino = $("destino");
+// Botones "Desde" y "Hasta": su propiedad value guarda el id del nodo elegido.
+const campoOrigen = $("origen");
+const campoDestino = $("destino");
 
 const MEDIOS = {
   pie: "a pie",
@@ -20,19 +22,13 @@ const MEDIOS = {
   vehiculo: "en vehículo",
 };
 
-// Grupos de las listas, en el orden en que se muestran.
-const GRUPOS = [
-  ["Facultades", ["facultad"]],
-  ["Servicios", ["biblioteca", "comedor", "deporte", "edificio", "salud"]],
-  ["Entradas y paradas", ["entrada", "parada"]],
-];
-
-// Valor especial de la lista "Desde" cuando se usa el GPS.
+// Valor especial de "Desde" cuando se usa el GPS.
 const MI_UBICACION = "MI_UBICACION";
 
 const mapa = crearMapa("mapa");
 let grafo;
 let marcadores;
+let abrirBuscador;
 let capaRuta = null;
 let capaUbicacion = null;
 let ubicacion = null; // { lat, lng, precision, nodo, distancia } cuando se usa el GPS
@@ -49,28 +45,23 @@ async function iniciar() {
 
     grafo = Grafo.desdeJSON(campus);
     marcadores = dibujarNodos(mapa, campus.nodos, crearGlobo);
-    llenarLista(selOrigen, campus.nodos);
-    llenarLista(selDestino, campus.nodos);
+    abrirBuscador = crearBuscador(campus.nodos);
     prepararBotonGrafo(campus);
     prepararEventos();
     encuadrarCampus(mapa, marcadores, margenDelPanel());
+    abrirRutaCompartida();
   } catch (error) {
     console.error(error);
     mostrarAviso("No se pudieron cargar los datos del campus. Revisa tu conexión y vuelve a abrir la app.");
   }
 }
 
-function llenarLista(select, nodos) {
-  if (select === selOrigen) select.add(new Option("Mi ubicación (GPS)", MI_UBICACION));
-  for (const [titulo, tipos] of GRUPOS) {
-    const grupo = document.createElement("optgroup");
-    grupo.label = titulo;
-    nodos
-      .filter((nodo) => tipos.includes(nodo.tipo))
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
-      .forEach((nodo) => grupo.append(new Option(nodo.nombre, nodo.id)));
-    select.append(grupo);
-  }
+/** Guarda el lugar en "Desde" o "Hasta" y muestra su nombre. */
+function asignar(campo, id) {
+  const vacio = campo === campoOrigen ? "Elige el punto de partida" : "Elige el destino";
+  campo.value = id;
+  campo.firstElementChild.textContent =
+    id === MI_UBICACION ? "Mi ubicación (GPS)" : (grafo.nodos.get(id)?.nombre ?? vacio);
 }
 
 function prepararEventos() {
@@ -79,18 +70,33 @@ function prepararEventos() {
     calcularRuta();
   });
 
-  selOrigen.addEventListener("change", () => {
-    if (selOrigen.value === MI_UBICACION) usarMiUbicacion();
-    else alCambiarPuntos();
+  campoOrigen.addEventListener("click", () => {
+    abrirBuscador({
+      titulo: "¿Desde dónde sales?",
+      extra: { id: MI_UBICACION, nombre: "Mi ubicación (GPS)", icono: "ubicacion" },
+      alElegir: (id) => {
+        if (id === MI_UBICACION) return usarMiUbicacion();
+        asignar(campoOrigen, id);
+        alCambiarPuntos();
+      },
+    });
+  });
+  campoDestino.addEventListener("click", () => {
+    abrirBuscador({
+      titulo: "¿A dónde quieres ir?",
+      alElegir: (id) => {
+        asignar(campoDestino, id);
+        alCambiarPuntos();
+      },
+    });
   });
   $("boton-ubicacion").addEventListener("click", usarMiUbicacion);
-  selDestino.addEventListener("change", alCambiarPuntos);
 
   $("intercambiar").addEventListener("click", () => {
     // La ubicación GPS solo sirve como origen: al intercambiar se usa su nodo más cercano.
     const origen = idOrigen();
-    selOrigen.value = selDestino.value;
-    selDestino.value = origen;
+    asignar(campoOrigen, campoDestino.value);
+    asignar(campoDestino, origen);
     alCambiarPuntos();
   });
 
@@ -104,8 +110,8 @@ function prepararEventos() {
 
 /** Id del nodo desde donde se calcula la ruta. */
 function idOrigen() {
-  if (selOrigen.value === MI_UBICACION) return ubicacion?.nodo.id ?? "";
-  return selOrigen.value;
+  if (campoOrigen.value === MI_UBICACION) return ubicacion?.nodo.id ?? "";
+  return campoOrigen.value;
 }
 
 /** Opciones elegidas, en el formato que esperan Grafo y Dijkstra. */
@@ -118,21 +124,22 @@ function leerFiltro() {
 
 function alCambiarPuntos() {
   ocultarAviso();
-  resaltarExtremos(marcadores, idOrigen(), selDestino.value);
+  resaltarExtremos(marcadores, idOrigen(), campoDestino.value);
   if (panel.dataset.estado === "ruta") {
-    if (idOrigen() && selDestino.value) calcularRuta();
+    if (idOrigen() && campoDestino.value) calcularRuta();
     else volverAElegir();
   }
 }
 
 /** Valida lo elegido, corre Dijkstra y muestra el resultado. */
 function calcularRuta() {
+  if (campoOrigen.value === MI_UBICACION && ubicacion) ubicarEnGrafo();
   const origen = idOrigen();
-  const destino = selDestino.value;
+  const destino = campoDestino.value;
 
-  if (!origen) return pedirDato(selOrigen, "Elige desde dónde sales.");
-  if (!destino) return pedirDato(selDestino, "Elige a dónde quieres ir.");
-  if (origen === destino) return pedirDato(selDestino, mensajeMismoPunto(destino));
+  if (!origen) return pedirDato(campoOrigen, "Elige desde dónde sales.");
+  if (!destino) return pedirDato(campoDestino, "Elige a dónde quieres ir.");
+  if (origen === destino) return pedirDato(campoDestino, mensajeMismoPunto(destino));
 
   ocultarAviso();
   mapa.closePopup();
@@ -152,7 +159,7 @@ function calcularRuta() {
 }
 
 function mensajeMismoPunto(destino) {
-  if (selOrigen.value === MI_UBICACION) {
+  if (campoOrigen.value === MI_UBICACION) {
     return `Ya estás junto a ${grafo.nodos.get(destino).nombre}. Elige otro destino.`;
   }
   return "El origen y el destino son el mismo lugar. Elige otro destino.";
@@ -162,13 +169,16 @@ function mostrarRuta(ruta, filtro) {
   const distanciaTotal = formatearDistancia(ruta.distancia);
   $("resumen").innerHTML = `
     ${htmlTrayecto(ruta.nodos[0], ruta.nodos.at(-1))}
-    <p class="resumen__datos">
+    <div class="resumen__datos">
       <span class="resumen__tiempo">${formatearTiempo(ruta.tiempo)}</span>
       <span class="resumen__distancia">${distanciaTotal} ${MEDIOS[filtro.medio]}</span>
-    </p>
+      <button type="button" id="compartir" class="boton-icono" aria-label="Compartir ruta">${icono("compartir")}</button>
+    </div>
+    <p id="compartir-estado" class="resumen__nota" role="status" hidden></p>
     ${htmlNotaUbicacion()}
   `;
   conectarBotonCambiar();
+  $("compartir").addEventListener("click", () => compartirRuta(ruta, filtro));
 
   $("detalle").hidden = false;
   $("detalle-titulo").textContent = `Ver los ${ruta.nodos.length} puntos de la ruta`;
@@ -185,7 +195,7 @@ function mostrarRuta(ruta, filtro) {
     })
     .join("");
 
-  const punto = selOrigen.value === MI_UBICACION && estaEnCampus() ? [ubicacion.lat, ubicacion.lng] : null;
+  const punto = campoOrigen.value === MI_UBICACION && estaEnCampus() ? [ubicacion.lat, ubicacion.lng] : null;
   capaRuta = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
 }
 
@@ -228,7 +238,7 @@ function mostrarSinRuta(origen, destino, filtro) {
 }
 
 function htmlTrayecto(origen, destino) {
-  const desde = selOrigen.value === MI_UBICACION ? "Mi ubicación" : grafo.nodos.get(origen).corto;
+  const desde = campoOrigen.value === MI_UBICACION ? "Mi ubicación" : grafo.nodos.get(origen).corto;
   return `
     <div class="resumen__trayecto">
       <p>De <strong>${desde}</strong> a <strong>${grafo.nodos.get(destino).corto}</strong></p>
@@ -239,7 +249,7 @@ function htmlTrayecto(origen, destino) {
 function conectarBotonCambiar() {
   $("cambiar").addEventListener("click", () => {
     volverAElegir();
-    selDestino.focus();
+    campoDestino.focus();
   });
 }
 
@@ -252,6 +262,64 @@ function volverAElegir() {
   $("detalle").hidden = true;
   $("detalle").open = false;
   actualizarTextoPanel("¿A dónde vas?");
+}
+
+/* ---------- Compartir una ruta ---------- */
+
+/**
+ * La ruta viaja en el link: ?de=FIE&a=COMEDOR&medio=bici&accesible=1
+ * Si el origen es el GPS se comparte el nodo más cercano, nunca la ubicación exacta.
+ */
+async function compartirRuta(ruta, { medio, accesible }) {
+  const link = new URL(location.pathname, location.origin);
+  link.searchParams.set("de", ruta.nodos[0]);
+  link.searchParams.set("a", ruta.nodos.at(-1));
+  link.searchParams.set("medio", medio);
+  if (accesible) link.searchParams.set("accesible", "1");
+
+  const desde = grafo.nodos.get(ruta.nodos[0]).corto;
+  const hasta = grafo.nodos.get(ruta.nodos.at(-1)).corto;
+  try {
+    // En el celular se abre el menú de compartir (WhatsApp, etc.); en la PC se copia el link.
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      await navigator.share({ title: "RutasESPOCH", text: `Ruta de ${desde} a ${hasta}`, url: link.href });
+      return;
+    }
+    await navigator.clipboard.writeText(link.href);
+    $("compartir").innerHTML = icono("listo");
+    mostrarEstadoCompartir("Link copiado. Pégalo donde quieras compartirlo.");
+  } catch (error) {
+    if (error.name === "AbortError") return; // la persona cerró el menú: no es un error
+    mostrarEstadoCompartir(`No se pudo compartir. Copia este link: ${link.href}`);
+  }
+}
+
+function mostrarEstadoCompartir(texto) {
+  $("compartir-estado").hidden = false;
+  $("compartir-estado").textContent = texto;
+}
+
+/** Si la app se abrió con un link compartido, carga esa ruta. */
+function abrirRutaCompartida() {
+  const datos = new URLSearchParams(location.search);
+  const origen = datos.get("de");
+  const destino = datos.get("a");
+  if (!origen && !destino) return;
+
+  // Se limpia la dirección para que al recargar no vuelva a salir esta ruta.
+  history.replaceState(null, "", location.pathname);
+
+  // El link pudo editarse o ser viejo: solo se aceptan lugares y medios que existan.
+  const esLugar = (id) => grafo.nodos.has(id) && grafo.nodos.get(id).tipo !== "cruce";
+  if (esLugar(origen)) asignar(campoOrigen, origen);
+  if (esLugar(destino)) asignar(campoDestino, destino);
+  if (Object.hasOwn(MEDIOS, datos.get("medio"))) {
+    document.querySelector(`input[name="medio"][value="${datos.get("medio")}"]`).checked = true;
+  }
+  $("accesible").checked = datos.get("accesible") === "1";
+
+  if (esLugar(origen) && esLugar(destino)) calcularRuta();
+  else mostrarAviso("El link tiene un lugar que no está en el mapa. Elige el punto que falta.");
 }
 
 /* ---------- Panel plegable ---------- */
@@ -347,8 +415,9 @@ async function usarMiUbicacion() {
   ocultarAviso();
   try {
     const posicion = await obtenerUbicacion();
-    ubicacion = { ...posicion, ...nodoMasCercano(grafo.nodos.values(), posicion) };
-    selOrigen.value = MI_UBICACION;
+    ubicacion = posicion;
+    ubicarEnGrafo();
+    asignar(campoOrigen, MI_UBICACION);
 
     capaUbicacion?.remove();
     capaUbicacion = null;
@@ -358,16 +427,23 @@ async function usarMiUbicacion() {
     } else {
       mostrarAviso(`Estás lejos del campus (${formatearDistancia(ubicacion.distancia)}). La ruta empezará en ${ubicacion.nodo.nombre}, el punto más cercano a ti.`);
     }
-    resaltarExtremos(marcadores, ubicacion.nodo.id, selDestino.value);
+    resaltarExtremos(marcadores, ubicacion.nodo.id, campoDestino.value);
     if (panel.dataset.estado === "ruta") calcularRuta();
   } catch (error) {
-    // Sin ubicación, "Mi ubicación" no puede quedar elegida.
-    if (selOrigen.value === MI_UBICACION && !ubicacion) selOrigen.value = "";
-    if (panel.dataset.estado === "ruta" && !idOrigen()) volverAElegir();
     mostrarAviso(error.message);
   } finally {
     boton.removeAttribute("aria-busy");
   }
+}
+
+/**
+ * Busca el nodo más cercano a la persona, solo entre los que tienen salida con el medio y la
+ * accesibilidad elegidos. Así no se empieza, por ejemplo, en una puerta con gradas.
+ */
+function ubicarEnGrafo() {
+  const filtro = leerFiltro();
+  const utiles = [...grafo.nodos.values()].filter((nodo) => grafo.vecinos(nodo.id, filtro).length > 0);
+  Object.assign(ubicacion, nodoMasCercano(utiles, ubicacion));
 }
 
 /** A más de 500 m del nodo más cercano se considera que la persona está fuera del campus. */
@@ -376,7 +452,7 @@ function estaEnCampus() {
 }
 
 function htmlNotaUbicacion() {
-  if (selOrigen.value !== MI_UBICACION) return "";
+  if (campoOrigen.value !== MI_UBICACION) return "";
   const nombre = ubicacion.nodo.nombre;
   const texto = estaEnCampus()
     ? `Antes camina unos ${formatearDistancia(ubicacion.distancia)} hasta ${nombre} (no incluidos en el total).`
@@ -396,18 +472,18 @@ function crearGlobo(nodo) {
   const acciones = document.createElement("div");
   acciones.className = "globo__acciones";
   acciones.append(
-    crearBoton("Salir de aquí", () => elegirDesdeMapa(selOrigen, nodo.id)),
-    crearBoton("Ir aquí", () => elegirDesdeMapa(selDestino, nodo.id)),
+    crearBoton("Salir de aquí", () => elegirDesdeMapa(campoOrigen, nodo.id)),
+    crearBoton("Ir aquí", () => elegirDesdeMapa(campoDestino, nodo.id)),
   );
   globo.append(nombre, acciones);
   return globo;
 }
 
-function elegirDesdeMapa(select, id) {
-  select.value = id;
+function elegirDesdeMapa(campo, id) {
+  asignar(campo, id);
   mapa.closePopup();
   alCambiarPuntos();
-  if (panel.dataset.estado !== "ruta" && idOrigen() && selDestino.value) calcularRuta();
+  if (panel.dataset.estado !== "ruta" && idOrigen() && campoDestino.value) calcularRuta();
 }
 
 function crearBoton(texto, alTocar) {
@@ -444,11 +520,11 @@ function prepararBotonGrafo(campus) {
 
 /* ---------- Mensajes y formatos ---------- */
 
-function pedirDato(select, mensaje) {
+function pedirDato(campo, mensaje) {
   if (panel.dataset.estado === "ruta") volverAElegir();
   mostrarAviso(mensaje);
-  select.setAttribute("aria-invalid", "true");
-  select.focus();
+  campo.dataset.error = "true";
+  campo.focus();
 }
 
 function mostrarAviso(mensaje) {
@@ -459,8 +535,8 @@ function mostrarAviso(mensaje) {
 
 function ocultarAviso() {
   $("aviso").hidden = true;
-  selOrigen.removeAttribute("aria-invalid");
-  selDestino.removeAttribute("aria-invalid");
+  delete campoOrigen.dataset.error;
+  delete campoDestino.dataset.error;
 }
 
 function formatearDistancia(metros) {

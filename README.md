@@ -27,15 +27,18 @@ No funciona abriendo `index.html` con doble clic, porque el navegador bloquea lo
 | `js/minheap.js` | Cola de prioridad `MinHeap` sobre un arreglo |
 | `js/dijkstra.js` | Ruta más rápida. Peso = distancia / velocidad del medio |
 | `js/ubicacion.js` | GPS y nodo más cercano |
+| `js/buscador.js` | Buscador de lugares por nombre o alias |
 | `js/mapa.js` | Dibujo con Leaflet |
 | `js/app.js` | Interfaz |
-| `data/campus.json` | 21 lugares, 8 cruces y los caminos entre ellos |
+| `data/campus.json` | 22 lugares, 8 cruces y los caminos entre ellos |
 
 El botón de nodos conectados, arriba a la derecha, muestra el grafo sobre el mapa. Los caminos
 punteados son los que se evitan con la ruta accesible.
 
 El panel se oculta con la flecha (en el celular también deslizando) y el botón de la luna activa
 el modo oscuro, que se recuerda para la próxima visita.
+
+Una ruta se comparte con un link como `?de=FIE&a=COMEDOR&medio=pie`.
 
 Velocidades usadas: a pie 1,3 m/s, bicicleta 4,2 m/s y vehículo 5,6 m/s.
 

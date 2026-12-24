@@ -60,6 +60,7 @@ proyecto_est/
 │   ├── minheap.js       cola de prioridad
 │   ├── dijkstra.js      ruta más corta
 │   ├── ubicacion.js     GPS y nodo más cercano
+│   ├── buscador.js      buscador de lugares
 │   ├── mapa.js          Leaflet: dibujar nodos, aristas y la ruta
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
@@ -85,7 +86,8 @@ proyecto_est/
 }
 ```
 
-Cada nodo tiene además `corto` (nombre para el mapa) y cada arista `trazo` (puntos `[lat, lng]`
+Cada nodo tiene además `corto` (nombre para el mapa), a veces `alias` (otras palabras para el
+buscador) y cada arista `trazo` (puntos `[lat, lng]`
 por donde pasa el camino, para dibujarla). Los nodos de tipo `cruce` solo conectan caminos: no
 se pueden elegir como origen o destino.
 

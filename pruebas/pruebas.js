@@ -60,13 +60,20 @@ prueba("BFS encuentra solo los nodos alcanzables", () => {
   assert.deepEqual([...pequenio.alcanzables("A", { medio: "vehiculo" })], ["A", "C"]);
 });
 
-prueba("campus.json: 21 lugares y aristas con datos completos", () => {
-  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 21);
+prueba("campus.json: 22 lugares y aristas con datos completos", () => {
+  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 22);
   for (const a of campus.aristas) {
     assert.ok(a.distancia > 0 && a.medios.length && a.trazo.length >= 2);
     assert.equal(typeof a.accesible, "boolean");
     assert.equal(typeof a.atajo, "boolean");
   }
+});
+
+prueba("Puerta del Barrio Chino: solo a pie o en bici, y nunca en ruta accesible", () => {
+  const grafo = Grafo.desdeJSON(campus);
+  assert.ok(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie" }));
+  assert.equal(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "vehiculo" }), null);
+  assert.equal(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie", accesible: true }), null);
 });
 
 prueba("Campus: Dijkstra coincide con Floyd-Warshall en todos los pares", () => {

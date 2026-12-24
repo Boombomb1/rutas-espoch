@@ -6,7 +6,7 @@
  * - Imágenes del mapa: primero la copia guardada. Solo se guardan las zonas que la persona
  *   ya vio, porque OpenStreetMap no permite descargar el mapa en bloque.
  */
-const CACHE_APP = "rutas-espoch-app-v3"; // subir el número si cambia la lista de archivos
+const CACHE_APP = "rutas-espoch-app-v4"; // subir el número si cambia la lista de archivos
 const CACHE_MAPA = "rutas-espoch-mapa-v1";
 const MAX_IMAGENES = 300;
 
@@ -20,6 +20,7 @@ const ARCHIVOS = [
   "js/minheap.js",
   "js/dijkstra.js",
   "js/ubicacion.js",
+  "js/buscador.js",
   "data/campus.json",
   "manifest.webmanifest",
   "icons/iconos.svg",
@@ -71,7 +72,8 @@ async function archivoDeLaApp(evento) {
   // GitHub Pages pide guardar los archivos 10 minutos. Con "no-cache" siempre se pregunta
   // al servidor si hay una versión nueva, así los cambios se ven al recargar.
   const deLaRed = fetch(evento.request, { cache: "no-cache" }).then(async (respuesta) => {
-    if (respuesta.ok) await cache.put(evento.request, respuesta.clone());
+    // Los links compartidos (con ?de=...) abren la misma página: no se guardan aparte.
+    if (respuesta.ok && !new URL(evento.request.url).search) await cache.put(evento.request, respuesta.clone());
     return respuesta;
   });
   if (!guardado) return deLaRed;

@@ -46,16 +46,20 @@
       <form id="formulario" novalidate>
         <div class="campos">
           <div class="campo campo--origen">
-            <label for="origen">Desde</label>
-            <select id="origen" required>
-              <option value="">Elige el punto de partida</option>
-            </select>
+            <span id="origen-etiqueta" class="campo__etiqueta">Desde</span>
+            <!-- "value" guarda el id del nodo elegido -->
+            <button type="button" id="origen" value="" class="campo__boton" aria-haspopup="dialog" aria-labelledby="origen-etiqueta origen-texto">
+              <span id="origen-texto">Elige el punto de partida</span>
+              <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#buscar"></use></svg>
+            </button>
           </div>
           <div class="campo campo--destino">
-            <label for="destino">Hasta</label>
-            <select id="destino" required>
-              <option value="">Elige el destino</option>
-            </select>
+            <span id="destino-etiqueta" class="campo__etiqueta">Hasta</span>
+            <!-- "value" guarda el id del nodo elegido -->
+            <button type="button" id="destino" value="" class="campo__boton" aria-haspopup="dialog" aria-labelledby="destino-etiqueta destino-texto">
+              <span id="destino-texto">Elige el destino</span>
+              <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#buscar"></use></svg>
+            </button>
           </div>
           <button type="button" id="intercambiar" class="boton-icono" aria-label="Intercambiar origen y destino">
             <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#intercambiar"></use></svg>
@@ -114,6 +118,19 @@
       <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#luna"></use></svg>
     </button>
   </div>
+
+  <!-- Buscador de lugares: se abre al tocar "Desde" o "Hasta" -->
+  <dialog id="buscador" class="buscador" aria-labelledby="buscador-titulo">
+    <form id="buscador-formulario" class="buscador__barra">
+      <label id="buscador-titulo" for="buscador-texto" class="buscador__titulo"></label>
+      <input type="search" id="buscador-texto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Ej.: comedor, software">
+      <button type="button" id="buscador-cerrar" class="boton-icono" aria-label="Cerrar buscador">
+        <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#cerrar"></use></svg>
+      </button>
+    </form>
+    <p id="buscador-estado" class="solo-lector" role="status"></p>
+    <div id="buscador-lista" class="buscador__lista"></div>
+  </dialog>
 
   <noscript>Esta app necesita JavaScript para calcular las rutas.</noscript>
   <script src="vendor/leaflet/leaflet.js"></script>
