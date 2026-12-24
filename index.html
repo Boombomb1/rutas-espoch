@@ -12,6 +12,45 @@
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
+  <!-- El panel va antes que el mapa para que el teclado y los lectores lleguen primero a él -->
+  <main id="panel" class="panel" data-estado="elegir">
+    <h1>¿A dónde vas en la ESPOCH?</h1>
+
+    <form id="formulario" novalidate>
+      <div class="campos">
+        <div class="campo campo--origen">
+          <label for="origen">Desde</label>
+          <select id="origen" required>
+            <option value="">Elige el punto de partida</option>
+          </select>
+        </div>
+        <div class="campo campo--destino">
+          <label for="destino">Hasta</label>
+          <select id="destino" required>
+            <option value="">Elige el destino</option>
+          </select>
+        </div>
+        <button type="button" id="intercambiar" class="boton-icono" aria-label="Intercambiar origen y destino">
+          <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#intercambiar"></use></svg>
+        </button>
+      </div>
+
+      <!-- Resumen de la ruta. aria-live: los lectores de pantalla anuncian el cambio -->
+      <div id="resumen" class="resumen" aria-live="polite" hidden></div>
+
+      <p id="aviso" class="aviso" role="alert" hidden></p>
+      <button type="submit" class="boton-principal">Ver ruta</button>
+    </form>
+
+    <details id="detalle" class="detalle" hidden>
+      <summary>
+        <span id="detalle-titulo"></span>
+        <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#abajo"></use></svg>
+      </summary>
+      <ol id="puntos" class="puntos"></ol>
+    </details>
+  </main>
+
   <div id="mapa" class="mapa" role="region" aria-label="Mapa del campus de la ESPOCH"></div>
 
   <div class="controles">

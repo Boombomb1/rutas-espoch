@@ -97,3 +97,36 @@ export function crearCapaGrafo({ nodos, aristas }) {
   }
   return capa;
 }
+
+/** Resalta en el mapa el origen y el destino elegidos. */
+export function resaltarExtremos(marcadores, origen, destino) {
+  for (const [id, marcador] of marcadores) {
+    const elemento = marcador.getElement();
+    elemento.classList.toggle("marcador--origen", id === origen);
+    elemento.classList.toggle("marcador--destino", id === destino);
+    marcador.setZIndexOffset(id === origen || id === destino ? 1000 : 0);
+  }
+}
+
+/**
+ * Dibuja la ruta: une el trazo de cada arista en una sola línea.
+ * Van dos líneas, una blanca ancha debajo y una azul encima, para que se distinga del mapa.
+ * margen = { derecha, abajo, izquierda }: espacio que ocupa el panel, en píxeles.
+ */
+export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
+  const puntos = ruta.aristas.flatMap((arista) => arista.trazo);
+  const capa = L.layerGroup().addTo(mapa);
+
+  L.polyline(puntos, { color: "#fff", weight: 12, opacity: 0.95, interactive: false }).addTo(capa);
+  L.polyline(puntos, { color: "#1d4ed8", weight: 7, interactive: false }).addTo(capa);
+
+  const limites = L.latLngBounds(puntos);
+  if (puntoUsuario) limites.extend(puntoUsuario);
+  mapa.fitBounds(limites, {
+    paddingTopLeft: [margen.izquierda + 40, 56],
+    paddingBottomRight: [margen.derecha + 40, margen.abajo + 36],
+    maxZoom: 18,
+    animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
+  return capa;
+}

@@ -183,6 +183,23 @@ body {
   font-weight: 700;
 }
 
+.globo__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.marcador--origen .marcador__punto {
+  background: var(--azul);
+  transform: scale(1.25);
+}
+
+.marcador--destino .marcador__punto {
+  background: var(--naranja);
+  transform: scale(1.25);
+}
+
 /* ---------- Botones ---------- */
 button {
   font-size: 1rem;
@@ -251,10 +268,348 @@ button {
   color: var(--tinta);
 }
 
+.boton-principal,
+.boton-secundario {
+  min-height: var(--toque);
+  padding: 10px 14px;
+  font-weight: 700;
+  border-radius: var(--radio);
+  transition: background-color var(--rapido);
+}
+
+.boton-principal {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.125rem;
+  color: #fff;
+  background: var(--azul);
+  border: 0;
+}
+
+.boton-principal:active {
+  background: var(--azul-presionado);
+}
+
+.boton-secundario {
+  color: var(--azul);
+  background: var(--papel);
+  border: 2px solid var(--azul);
+}
+
+.boton-secundario:active {
+  background: #cfdcfb;
+}
+
+/* ---------- Panel inferior ---------- */
+.panel {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  max-height: 68vh;
+  max-height: 68dvh;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--papel);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -2px 16px rgb(15 23 42 / 0.2);
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+}
+
+/* Desde y Hasta: un solo bloque con el botón de intercambiar a la derecha */
+.campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--toque);
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 8px;
+}
+
+.campos .boton-icono {
+  grid-area: 1 / 2 / 3 / 3;
+  background: var(--papel-2);
+}
+
+.campo {
+  position: relative;
+  grid-column: 1;
+}
+
+.campo label {
+  position: absolute;
+  top: 6px;
+  left: 38px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--tinta-suave);
+  pointer-events: none;
+}
+
+/* Mismo color que el marcador del mapa; además el destino es cuadrado, no solo de otro color */
+.campo::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--azul);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.campo--destino::before {
+  background: var(--naranja);
+  border-radius: 2px;
+}
+
+select {
+  width: 100%;
+  height: 56px;
+  padding: 20px 12px 2px 34px;
+  font-size: 1.0625rem; /* 16 px o más: así el iPhone no hace zoom al tocar */
+  font-weight: 700;
+  color: var(--tinta);
+  text-overflow: ellipsis;
+  background: var(--papel);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  touch-action: manipulation;
+}
+
+select[aria-invalid="true"] {
+  border: 2px solid var(--error);
+}
+
+.aviso {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--error);
+  background: var(--error-suave);
+  border-radius: var(--radio);
+}
+
+/* ---------- Resumen de la ruta ---------- */
+.resumen {
+  display: grid;
+  gap: 8px;
+}
+
+.resumen__trayecto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resumen__trayecto p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.resumen__datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen__tiempo {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.resumen__distancia {
+  font-size: 1.25rem;
+}
+
+.resumen__nota {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.sin-ruta {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--error-suave);
+  border-radius: var(--radio);
+}
+
+.sin-ruta p {
+  margin: 0;
+}
+
+.sin-ruta__titulo {
+  display: flex;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--error);
+}
+
+.sin-ruta__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* En el celular, con una ruta en pantalla el panel se achica para dejar ver el mapa */
+.panel[data-estado="ruta"] h1,
+.panel[data-estado="ruta"] .campos,
+.panel[data-estado="ruta"] .boton-principal {
+  display: none;
+}
+
+.detalle {
+  margin-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+.detalle summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--toque);
+  font-weight: 700;
+  color: var(--azul);
+  list-style: none;
+  cursor: pointer;
+}
+
+.detalle summary::-webkit-details-marker {
+  display: none;
+}
+
+.detalle summary .icono {
+  transition: transform var(--rapido);
+}
+
+.detalle[open] summary .icono {
+  transform: rotate(180deg);
+}
+
+.puntos {
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.punto {
+  position: relative;
+  padding: 0 0 16px 32px;
+}
+
+/* La línea que une los puntos repite la ruta azul del mapa */
+.punto:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: -8px;
+  left: 8px;
+  width: 4px;
+  background: var(--azul);
+}
+
+.punto::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--papel);
+  border: 4px solid var(--azul);
+  border-radius: 50%;
+}
+
+.punto:first-child::before {
+  background: var(--azul);
+}
+
+.punto:last-child::before {
+  background: var(--naranja);
+  border-color: var(--naranja);
+  border-radius: 3px;
+}
+
+.punto:last-child {
+  padding-bottom: 4px;
+}
+
+.punto__nombre {
+  display: block;
+  font-weight: 700;
+}
+
+.punto--cruce .punto__nombre {
+  font-weight: 400;
+}
+
+.punto__tramo {
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- PC, tablet y celular acostado: el panel pasa a la izquierda ---------- */
+@media (min-width: 800px), (orientation: landscape) and (min-width: 560px) {
+  .panel {
+    inset: 0 auto 0 0;
+    width: min(380px, 46vw);
+    max-height: none;
+    padding: calc(20px + env(safe-area-inset-top)) 20px 20px calc(20px + env(safe-area-inset-left));
+    border-radius: 0;
+    box-shadow: 2px 0 16px rgb(15 23 42 / 0.16);
+  }
+
+  .leaflet-top.leaflet-left {
+    left: min(380px, 46vw);
+  }
+}
+
+/* Con espacio de sobra no hace falta achicar el panel: se ve todo a la vez */
+@media (min-width: 800px) and (min-height: 600px) {
+  .panel[data-estado="ruta"] h1 {
+    display: block;
+  }
+
+  .panel[data-estado="ruta"] .campos {
+    display: grid;
+  }
+
+  .panel[data-estado="ruta"] .resumen__trayecto {
+    display: none;
+  }
+}
+
 /* Hover solo donde hay mouse: en el celular se quedaría "pegado" después de tocar */
 @media (hover: hover) {
   .boton-icono:not([aria-pressed="true"]):hover {
     background: #e8eefe;
+  }
+
+  .boton-principal:hover {
+    background: var(--azul-presionado);
+  }
+
+  .boton-secundario:hover {
+    background: var(--azul-suave);
   }
 }
 

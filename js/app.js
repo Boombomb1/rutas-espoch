@@ -1,29 +1,236 @@
 /*
  * Interfaz de RutasESPOCH: conecta los controles de la página con el grafo y el mapa.
  */
-import { crearMapa, crearCapaGrafo, dibujarNodos } from "./mapa.js";
+import { Grafo } from "./grafo.js";
+import { dijkstra } from "./dijkstra.js";
+import { crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, resaltarExtremos, icono } from "./mapa.js";
 
 const $ = (id) => document.getElementById(id);
+const panel = $("panel");
+const selOrigen = $("origen");
+const selDestino = $("destino");
+
+// Grupos de las listas, en el orden en que se muestran.
+const GRUPOS = [
+  ["Facultades", ["facultad"]],
+  ["Servicios", ["biblioteca", "comedor", "deporte", "edificio"]],
+  ["Entradas y paradas", ["entrada", "parada"]],
+];
 
 const mapa = crearMapa("mapa");
+let grafo;
+let marcadores;
+let capaRuta = null;
+
 iniciar();
 
 async function iniciar() {
-  const respuesta = await fetch("data/campus.json");
-  const campus = await respuesta.json();
-  dibujarNodos(mapa, campus.nodos, crearGlobo);
-  prepararBotonGrafo(campus);
+  try {
+    const respuesta = await fetch("data/campus.json");
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+    const campus = await respuesta.json();
+
+    grafo = Grafo.desdeJSON(campus);
+    marcadores = dibujarNodos(mapa, campus.nodos, crearGlobo);
+    llenarLista(selOrigen, campus.nodos);
+    llenarLista(selDestino, campus.nodos);
+    prepararBotonGrafo(campus);
+    prepararEventos();
+  } catch (error) {
+    console.error(error);
+    mostrarAviso("No se pudieron cargar los datos del campus. Revisa tu conexión y vuelve a abrir la app.");
+  }
 }
 
-/** Contenido del globo que aparece al tocar un marcador. */
-function crearGlobo(nodo) {
-  const nombre = document.createElement("p");
-  nombre.className = "globo__nombre";
-  nombre.textContent = nodo.nombre;
-  return nombre;
+function llenarLista(select, nodos) {
+  for (const [titulo, tipos] of GRUPOS) {
+    const grupo = document.createElement("optgroup");
+    grupo.label = titulo;
+    nodos
+      .filter((nodo) => tipos.includes(nodo.tipo))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+      .forEach((nodo) => grupo.append(new Option(nodo.nombre, nodo.id)));
+    select.append(grupo);
+  }
+}
+
+function prepararEventos() {
+  $("formulario").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    calcularRuta();
+  });
+
+  selOrigen.addEventListener("change", alCambiarPuntos);
+  selDestino.addEventListener("change", alCambiarPuntos);
+
+  $("intercambiar").addEventListener("click", () => {
+    const origen = idOrigen();
+    selOrigen.value = selDestino.value;
+    selDestino.value = origen;
+    alCambiarPuntos();
+  });
+}
+
+/** Id del nodo desde donde se calcula la ruta. */
+function idOrigen() {
+  return selOrigen.value;
+}
+
+/** Opciones elegidas, en el formato que esperan Grafo y Dijkstra. */
+function leerFiltro() {
+  return { medio: "pie", accesible: false };
+}
+
+function alCambiarPuntos() {
+  ocultarAviso();
+  resaltarExtremos(marcadores, idOrigen(), selDestino.value);
+  if (panel.dataset.estado === "ruta") {
+    if (idOrigen() && selDestino.value) calcularRuta();
+    else volverAElegir();
+  }
+}
+
+/** Valida lo elegido, corre Dijkstra y muestra el resultado. */
+function calcularRuta() {
+  const origen = idOrigen();
+  const destino = selDestino.value;
+
+  if (!origen) return pedirDato(selOrigen, "Elige desde dónde sales.");
+  if (!destino) return pedirDato(selDestino, "Elige a dónde quieres ir.");
+  if (origen === destino) return pedirDato(selDestino, mensajeMismoPunto(destino));
+
+  ocultarAviso();
+  mapa.closePopup();
+  capaRuta?.remove();
+  capaRuta = null;
+
+  const filtro = leerFiltro();
+  const ruta = dijkstra(grafo, origen, destino, filtro);
+
+  panel.dataset.estado = "ruta";
+  $("resumen").hidden = false;
+  resaltarExtremos(marcadores, origen, destino);
+
+  if (ruta) mostrarRuta(ruta, filtro);
+  else mostrarSinRuta(origen, destino, filtro);
+}
+
+function mensajeMismoPunto(destino) {
+  return "El origen y el destino son el mismo lugar. Elige otro destino.";
+}
+
+function mostrarRuta(ruta, filtro) {
+  const distanciaTotal = formatearDistancia(ruta.distancia);
+  $("resumen").innerHTML = `
+    ${htmlTrayecto(ruta.nodos[0], ruta.nodos.at(-1))}
+    <p class="resumen__datos">
+      <span class="resumen__tiempo">${formatearTiempo(ruta.tiempo)}</span>
+      <span class="resumen__distancia">${distanciaTotal} a pie</span>
+    </p>
+  `;
+  conectarBotonCambiar();
+
+  $("detalle").hidden = false;
+  $("detalle-titulo").textContent = `Ver los ${ruta.nodos.length} puntos de la ruta`;
+  $("puntos").innerHTML = ruta.nodos
+    .map((id, i) => {
+      const nodo = grafo.nodos.get(id);
+      const tramo = ruta.aristas[i]; // camino hacia el siguiente punto (el último no tiene)
+      const texto = tramo ? `${formatearDistancia(tramo.distancia)}${tramo.atajo ? ", por un atajo" : ""}` : "Llegaste";
+      return `
+        <li class="punto ${nodo.tipo === "cruce" ? "punto--cruce" : ""}">
+          <span class="punto__nombre">${nodo.nombre}</span>
+          <span class="punto__tramo">${texto}</span>
+        </li>`;
+    })
+    .join("");
+
+  capaRuta = dibujarRuta(mapa, ruta, margenDelPanel());
+}
+
+/** Mensaje cuando los puntos no están conectados con las opciones elegidas. */
+function mostrarSinRuta(origen, destino, filtro) {
+  $("detalle").hidden = true;
+  $("resumen").innerHTML = `
+    ${htmlTrayecto(origen, destino)}
+    <div class="sin-ruta">
+      <p class="sin-ruta__titulo">${icono("alerta")} No hay una ruta entre estos dos puntos.</p>
+      <p>Prueba con otro origen o destino.</p>
+    </div>`;
+  conectarBotonCambiar();
+}
+
+function htmlTrayecto(origen, destino) {
+  const desde = grafo.nodos.get(origen).corto;
+  return `
+    <div class="resumen__trayecto">
+      <p>De <strong>${desde}</strong> a <strong>${grafo.nodos.get(destino).corto}</strong></p>
+      <button type="button" id="cambiar" class="boton-secundario">Cambiar</button>
+    </div>`;
+}
+
+function conectarBotonCambiar() {
+  $("cambiar").addEventListener("click", () => {
+    volverAElegir();
+    selDestino.focus();
+  });
+}
+
+/** Borra la ruta y vuelve a mostrar las listas de origen y destino. */
+function volverAElegir() {
+  capaRuta?.remove();
+  capaRuta = null;
+  panel.dataset.estado = "elegir";
+  $("resumen").hidden = true;
+  $("detalle").hidden = true;
+  $("detalle").open = false;
 }
 
 /* ---------- Mapa ---------- */
+
+/** Contenido del globo que aparece al tocar un marcador. */
+function crearGlobo(nodo) {
+  const globo = document.createElement("div");
+  const nombre = document.createElement("p");
+  nombre.className = "globo__nombre";
+  nombre.textContent = nodo.nombre;
+
+  const acciones = document.createElement("div");
+  acciones.className = "globo__acciones";
+  acciones.append(
+    crearBoton("Salir de aquí", () => elegirDesdeMapa(selOrigen, nodo.id)),
+    crearBoton("Ir aquí", () => elegirDesdeMapa(selDestino, nodo.id)),
+  );
+  globo.append(nombre, acciones);
+  return globo;
+}
+
+function elegirDesdeMapa(select, id) {
+  select.value = id;
+  mapa.closePopup();
+  alCambiarPuntos();
+  if (panel.dataset.estado !== "ruta" && idOrigen() && selDestino.value) calcularRuta();
+}
+
+function crearBoton(texto, alTocar) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-secundario";
+  boton.textContent = texto;
+  boton.addEventListener("click", alTocar);
+  return boton;
+}
+
+/** Espacio que tapa el panel, para que la ruta quede centrada en la parte visible. */
+function margenDelPanel() {
+  const caja = panel.getBoundingClientRect();
+  const alCostado = caja.height >= window.innerHeight;
+  return {
+    izquierda: alCostado ? caja.width : 0,
+    abajo: alCostado ? 0 : caja.height,
+    derecha: 48, // botones redondos de la derecha
+  };
+}
 
 /** Botón que muestra u oculta todas las aristas y cruces del grafo. */
 function prepararBotonGrafo(campus) {
@@ -35,4 +242,34 @@ function prepararBotonGrafo(campus) {
     else capa.remove();
     boton.setAttribute("aria-pressed", String(visible));
   });
+}
+
+/* ---------- Mensajes y formatos ---------- */
+
+function pedirDato(select, mensaje) {
+  if (panel.dataset.estado === "ruta") volverAElegir();
+  mostrarAviso(mensaje);
+  select.setAttribute("aria-invalid", "true");
+  select.focus();
+}
+
+function mostrarAviso(mensaje) {
+  $("aviso").textContent = mensaje;
+  $("aviso").hidden = false;
+}
+
+function ocultarAviso() {
+  $("aviso").hidden = true;
+  selOrigen.removeAttribute("aria-invalid");
+  selDestino.removeAttribute("aria-invalid");
+}
+
+function formatearDistancia(metros) {
+  if (metros < 1000) return `${Math.round(metros)} m`;
+  return `${(metros / 1000).toLocaleString("es-EC", { maximumFractionDigits: 1 })} km`;
+}
+
+/** El tiempo se redondea hacia arriba: es mejor llegar antes que tarde. */
+function formatearTiempo(segundos) {
+  return `${Math.max(1, Math.ceil(segundos / 60))} min`;
 }
