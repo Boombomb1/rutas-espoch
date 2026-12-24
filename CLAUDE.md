@@ -132,7 +132,7 @@ Editar `data/campus.json` y añadir una arista con `"medios": ["pie"]`, `"accesi
 `"atajo": true`, la distancia en metros y su `trazo`. Si empieza a mitad de un camino, crear antes un
 nodo `cruce` y conectarlo. Después correr `node pruebas/pruebas.js`.
 
-El archivo se generó con `.claude/herramientas/generar-campus.js` (solo en la PC de Mateo, no está
+El archivo se generó con `.claude/herramientas/generar-campus.js` (solo en la PC de desarrollo, no está
 en GitHub). Volver a generarlo borra lo que se haya editado a mano.
 
 ## Datos del campus confirmados por el grupo
