@@ -23,7 +23,7 @@ const MEDIOS = {
 // Grupos de las listas, en el orden en que se muestran.
 const GRUPOS = [
   ["Facultades", ["facultad"]],
-  ["Servicios", ["biblioteca", "comedor", "deporte", "edificio"]],
+  ["Servicios", ["biblioteca", "comedor", "deporte", "edificio", "salud"]],
   ["Entradas y paradas", ["entrada", "parada"]],
 ];
 

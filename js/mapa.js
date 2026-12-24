@@ -43,6 +43,7 @@ export const ICONO_TIPO = {
   comedor: "comida",
   deporte: "deporte",
   edificio: "edificio",
+  salud: "salud",
 };
 
 export function icono(nombre) {
