@@ -2,6 +2,26 @@
 
 Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 
+## Estado (24 de diciembre de 2026)
+
+La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
+GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
+
+Ya tiene: 22 lugares y 8 cruces, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
+buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo y uso sin internet.
+
+Pendiente:
+- Probar en celulares reales (Android y iPhone): instalar, compartir, modo avión.
+- Probar el GPS dentro del campus. Está cerrado por festividades; hacerlo cuando reabra.
+- Atajos por pasto o tierra: el grupo va a mandar capturas del mapa con las rayas y el tipo de
+  suelo. Se agregan como aristas (ver "Cómo agregar un atajo").
+- Confirmar en el campus: si siempre hay guardias que ayuden en la Puerta del Barrio Chino, si la
+  Puerta posterior sirve para silla de ruedas (OpenStreetMap marca un portón como no apto) y qué
+  senderos son accesibles de verdad.
+- Por decidir: modo "Ver cómo se calculó" (Dijkstra paso a paso en el mapa, con el contenido del
+  MinHeap). Está explicado y propuesto; no hacerlo hasta que el grupo diga que sí.
+- Nombre definitivo de la app.
+
 ## Qué es
 
 App tipo Maps, pero solo del campus de la ESPOCH (Riobamba). El usuario da su ubicación
@@ -43,7 +63,9 @@ Implementarlas a mano, sin librerías de grafos:
   Ing. en ProyRutasListo pero en JavaScript.
 - `Dijkstra` con una cola de prioridad propia (`MinHeap`) para la ruta más corta.
 - BFS para saber qué puntos son alcanzables.
-- El peso de cada arista depende del medio: distancia / velocidad del medio.
+- El peso de cada arista depende del medio: distancia / velocidad del medio. Velocidades supuestas:
+  a pie 1,3 m/s, bici 4,2 m/s, vehículo 5,6 m/s (`VELOCIDADES` en `js/dijkstra.js`).
+- Es un multigrafo: entre dos nodos puede haber más de una arista (una a pie y otra en vehículo).
 - Filtro de accesibilidad: ignorar aristas con `accesible: false` cuando el usuario lo pida.
 - Comentar el código en español y explicar cada estructura (sirve para la defensa).
 
@@ -65,6 +87,7 @@ proyecto_est/
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
 ├── pruebas/pruebas.js   pruebas en consola (node pruebas/pruebas.js)
+├── .nojekyll            GitHub Pages sirve los archivos tal cual
 ├── vendor/              Leaflet y la letra, guardados en el proyecto
 ├── PRODUCT.md, DESIGN.md  usuarios y decisiones de diseño
 ├── manifest.webmanifest
@@ -77,23 +100,66 @@ proyecto_est/
 ```json
 {
   "nodos": [
-    { "id": "ING_SOFT", "nombre": "Facultad de Informática", "lat": -1.6555, "lng": -78.6775, "tipo": "edificio" }
+    { "id": "FIE", "nombre": "Facultad de Informática y Electrónica (FIE)", "corto": "FIE",
+      "lat": -1.65612, "lng": -78.67588, "tipo": "facultad", "alias": "informatica telecomunicaciones" }
   ],
   "aristas": [
-    { "origen": "ING_SOFT", "destino": "BIBLIOTECA", "distancia": 180,
-      "medios": ["pie", "bici"], "accesible": true, "atajo": false }
+    { "origen": "FIE", "destino": "DTIC", "distancia": 165, "medios": ["pie", "bici"],
+      "accesible": false, "atajo": true, "trazo": [[-1.65612, -78.67588], [-1.65619, -78.67703]] }
   ]
 }
 ```
 
-Cada nodo tiene además `corto` (nombre para el mapa), a veces `alias` (otras palabras para el
-buscador) y `soloPeatonal` si es una puerta a la que el auto llega pero que no puede cruzar. `notaAccesible` es el aviso que sale en la ruta accesible y cada arista `trazo` (puntos `[lat, lng]`
-por donde pasa el camino, para dibujarla). Los nodos de tipo `cruce` solo conectan caminos: no
-se pueden elegir como origen o destino.
+Nodos:
+- `tipo`: facultad, biblioteca, comedor, deporte, edificio, salud, entrada, parada o cruce. Define
+  el ícono (`ICONO_TIPO` en `mapa.js`) y el grupo en el buscador (`GRUPOS` en `buscador.js`).
+- Los `cruce` solo conectan caminos: no se dibujan ni se eligen como origen o destino.
+- `corto`: nombre en el mapa. `alias` (opcional): otras palabras para el buscador.
+- `soloPeatonal` (opcional): puerta a la que el auto llega pero que no puede cruzar.
+- `notaAccesible` (opcional): aviso que sale en la ruta accesible.
 
-Las aristas son no dirigidas salvo que tengan `"dirigida": true` (calles de un solo sentido).
-Las coordenadas de ejemplo son aproximadas: el grupo debe tomarlas reales en el campus o
-en OpenStreetMap.
+Aristas:
+- `trazo`: puntos `[lat, lng]` por donde pasa el camino, del origen al destino.
+- No dirigidas, salvo que tengan `"dirigida": true`. Hoy ninguna lo usa: no se consideran las
+  calles de un solo sentido.
+
+Las coordenadas y distancias salen de los caminos de OpenStreetMap, no de la línea recta. La
+accesibilidad es una estimación: los senderos se marcaron como no accesibles.
+
+### Cómo agregar un atajo
+
+Editar `data/campus.json` y añadir una arista con `"medios": ["pie"]`, `"accesible": false`,
+`"atajo": true`, la distancia en metros y su `trazo`. Si empieza a mitad de un camino, crear antes un
+nodo `cruce` y conectarlo. Después correr `node pruebas/pruebas.js`.
+
+El archivo se generó con `.claude/herramientas/generar-campus.js` (solo en la PC de Mateo, no está
+en GitHub). Volver a generarlo borra lo que se haya editado a mano.
+
+## Datos del campus confirmados por el grupo
+
+OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
+- **FIE**: el edificio grande frente a Mecánica, no los laboratorios de la Longitudinal 2.
+- **La Abejita**: edificio "FIE-Sistemas", de la carrera de Software.
+- **Salud Pública**: Escuela de Medicina, cerca de la FIE; no los edificios junto a la FADE.
+- **FADE**: es muy extensa, por eso tiene dos nodos (`FADE` y `FADE_MEDIO`).
+- **Centro de Idiomas**: el edificio Cambridge. **Bienestar Estudiantil**: "ESPOCH-BodegaG".
+- **CASI**: el centro médico. OpenStreetMap lo escribe mal ("CAISE").
+- **Comedor**: el Comedor Politécnico (lo ubicó Claude; nadie lo ha corregido).
+- **Puertas**: los autos entran por todas menos por la del Barrio Chino, que es solo para personas
+  y tiene una gradita. El auto llega hasta ella sin cruzarla, y la ruta accesible la permite con un
+  aviso de pedir ayuda al guardia.
+- Por la Puerta del Medio no pasan buses: no es una parada.
+
+## Decisiones tomadas
+
+- No seguir a la persona mientras camina ni avisar "te saliste de la ruta": la gente corta por el
+  pasto y sería molesto. El GPS solo se usa para el punto de partida.
+- Al compartir una ruta que sale del GPS se manda el nodo más cercano, nunca la ubicación exacta.
+- Logo: grafo de seis nodos en forma de panal con una abejita en el centro, por Software.
+- El service worker pide siempre la versión nueva (`cache: "no-cache"`), porque GitHub Pages hace
+  guardar los archivos 10 minutos. Si se agrega un archivo a la app, ponerlo en `ARCHIVOS` y subir
+  el número de `CACHE_APP`.
+- Los encuadres del mapa van sin animación: con ella, Leaflet ignora un segundo encuadre seguido.
 
 ## Hoja de ruta
 
@@ -104,9 +170,9 @@ en OpenStreetMap.
 - [x] 5. Dibujar la ruta en el mapa con distancia y tiempo estimado
 - [x] 6. Selector de medio de transporte y casilla de accesibilidad
 - [x] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
-- [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (falta activar Pages y probar en celulares reales)
+- [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (ya está publicada; falta probar en celulares reales)
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
-- [ ] 10. Completar el campus real (todos los edificios y caminos)
+- [ ] 10. Completar el campus real (22 lugares listos; faltan los atajos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
 
 ## Reglas para Claude Code
@@ -114,7 +180,9 @@ en OpenStreetMap.
 - Responder en español y conciso.
 - Ir marcando la hoja de ruta de arriba cuando se termine un paso.
 - No usar frameworks ni librerías de grafos; solo Leaflet para el mapa.
-- Probar en el navegador antes de hacer commit.
+- Probar en el navegador (también en tamaño de celular) y correr `node pruebas/pruebas.js` antes
+  de hacer commit.
+- Si se cambia el grafo, comparar las rutas de antes y después: una arista nueva puede alterar otras.
 - Para el diseño de la interfaz usar las skills del proyecto: ui-ux-pro-max (estilo, colores,
   accesibilidad, botones grandes para el celular) e impeccable (pulir y revisar la interfaz).
   Diseño mobile-first: primero se ve bien en el celular, después en la PC.
