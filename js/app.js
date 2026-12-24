@@ -3,7 +3,11 @@
  */
 import { Grafo } from "./grafo.js";
 import { dijkstra } from "./dijkstra.js";
-import { crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, resaltarExtremos, icono } from "./mapa.js";
+import {
+  crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, dibujarUbicacion, encuadrarCampus,
+  resaltarExtremos, icono,
+} from "./mapa.js";
+import { obtenerUbicacion, nodoMasCercano } from "./ubicacion.js";
 
 const $ = (id) => document.getElementById(id);
 const panel = $("panel");
@@ -23,10 +27,15 @@ const GRUPOS = [
   ["Entradas y paradas", ["entrada", "parada"]],
 ];
 
+// Valor especial de la lista "Desde" cuando se usa el GPS.
+const MI_UBICACION = "MI_UBICACION";
+
 const mapa = crearMapa("mapa");
 let grafo;
 let marcadores;
 let capaRuta = null;
+let capaUbicacion = null;
+let ubicacion = null; // { lat, lng, precision, nodo, distancia } cuando se usa el GPS
 
 iniciar();
 
@@ -42,6 +51,7 @@ async function iniciar() {
     llenarLista(selDestino, campus.nodos);
     prepararBotonGrafo(campus);
     prepararEventos();
+    encuadrarCampus(mapa, marcadores, margenDelPanel());
   } catch (error) {
     console.error(error);
     mostrarAviso("No se pudieron cargar los datos del campus. Revisa tu conexión y vuelve a abrir la app.");
@@ -49,6 +59,7 @@ async function iniciar() {
 }
 
 function llenarLista(select, nodos) {
+  if (select === selOrigen) select.add(new Option("Mi ubicación (GPS)", MI_UBICACION));
   for (const [titulo, tipos] of GRUPOS) {
     const grupo = document.createElement("optgroup");
     grupo.label = titulo;
@@ -66,10 +77,15 @@ function prepararEventos() {
     calcularRuta();
   });
 
-  selOrigen.addEventListener("change", alCambiarPuntos);
+  selOrigen.addEventListener("change", () => {
+    if (selOrigen.value === MI_UBICACION) usarMiUbicacion();
+    else alCambiarPuntos();
+  });
+  $("boton-ubicacion").addEventListener("click", usarMiUbicacion);
   selDestino.addEventListener("change", alCambiarPuntos);
 
   $("intercambiar").addEventListener("click", () => {
+    // La ubicación GPS solo sirve como origen: al intercambiar se usa su nodo más cercano.
     const origen = idOrigen();
     selOrigen.value = selDestino.value;
     selDestino.value = origen;
@@ -86,6 +102,7 @@ function prepararEventos() {
 
 /** Id del nodo desde donde se calcula la ruta. */
 function idOrigen() {
+  if (selOrigen.value === MI_UBICACION) return ubicacion?.nodo.id ?? "";
   return selOrigen.value;
 }
 
@@ -132,6 +149,9 @@ function calcularRuta() {
 }
 
 function mensajeMismoPunto(destino) {
+  if (selOrigen.value === MI_UBICACION) {
+    return `Ya estás junto a ${grafo.nodos.get(destino).nombre}. Elige otro destino.`;
+  }
   return "El origen y el destino son el mismo lugar. Elige otro destino.";
 }
 
@@ -143,6 +163,7 @@ function mostrarRuta(ruta, filtro) {
       <span class="resumen__tiempo">${formatearTiempo(ruta.tiempo)}</span>
       <span class="resumen__distancia">${distanciaTotal} ${MEDIOS[filtro.medio]}</span>
     </p>
+    ${htmlNotaUbicacion()}
   `;
   conectarBotonCambiar();
 
@@ -161,7 +182,8 @@ function mostrarRuta(ruta, filtro) {
     })
     .join("");
 
-  capaRuta = dibujarRuta(mapa, ruta, margenDelPanel());
+  const punto = selOrigen.value === MI_UBICACION && estaEnCampus() ? [ubicacion.lat, ubicacion.lng] : null;
+  capaRuta = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
 }
 
 /** Mensaje cuando los puntos no están conectados con las opciones elegidas. */
@@ -203,7 +225,7 @@ function mostrarSinRuta(origen, destino, filtro) {
 }
 
 function htmlTrayecto(origen, destino) {
-  const desde = grafo.nodos.get(origen).corto;
+  const desde = selOrigen.value === MI_UBICACION ? "Mi ubicación" : grafo.nodos.get(origen).corto;
   return `
     <div class="resumen__trayecto">
       <p>De <strong>${desde}</strong> a <strong>${grafo.nodos.get(destino).corto}</strong></p>
@@ -226,6 +248,52 @@ function volverAElegir() {
   $("resumen").hidden = true;
   $("detalle").hidden = true;
   $("detalle").open = false;
+}
+
+/* ---------- Ubicación del usuario ---------- */
+
+async function usarMiUbicacion() {
+  const boton = $("boton-ubicacion");
+  if (boton.getAttribute("aria-busy") === "true") return;
+  boton.setAttribute("aria-busy", "true");
+  ocultarAviso();
+  try {
+    const posicion = await obtenerUbicacion();
+    ubicacion = { ...posicion, ...nodoMasCercano(grafo.nodos.values(), posicion) };
+    selOrigen.value = MI_UBICACION;
+
+    capaUbicacion?.remove();
+    capaUbicacion = null;
+    if (estaEnCampus()) {
+      capaUbicacion = dibujarUbicacion(mapa, ubicacion);
+      if (panel.dataset.estado !== "ruta") mapa.setView([ubicacion.lat, ubicacion.lng], 17);
+    } else {
+      mostrarAviso(`Estás lejos del campus (${formatearDistancia(ubicacion.distancia)}). La ruta empezará en ${ubicacion.nodo.nombre}, el punto más cercano a ti.`);
+    }
+    resaltarExtremos(marcadores, ubicacion.nodo.id, selDestino.value);
+    if (panel.dataset.estado === "ruta") calcularRuta();
+  } catch (error) {
+    // Sin ubicación, "Mi ubicación" no puede quedar elegida.
+    if (selOrigen.value === MI_UBICACION && !ubicacion) selOrigen.value = "";
+    if (panel.dataset.estado === "ruta" && !idOrigen()) volverAElegir();
+    mostrarAviso(error.message);
+  } finally {
+    boton.removeAttribute("aria-busy");
+  }
+}
+
+/** A más de 500 m del nodo más cercano se considera que la persona está fuera del campus. */
+function estaEnCampus() {
+  return ubicacion !== null && ubicacion.distancia <= 500;
+}
+
+function htmlNotaUbicacion() {
+  if (selOrigen.value !== MI_UBICACION) return "";
+  const nombre = ubicacion.nodo.nombre;
+  const texto = estaEnCampus()
+    ? `Antes camina unos ${formatearDistancia(ubicacion.distancia)} hasta ${nombre} (no incluidos en el total).`
+    : `Estás fuera del campus: la ruta empieza en ${nombre}.`;
+  return `<p class="resumen__nota">${texto}</p>`;
 }
 
 /* ---------- Mapa ---------- */

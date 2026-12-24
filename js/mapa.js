@@ -120,6 +120,11 @@ export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
   L.polyline(puntos, { color: "#fff", weight: 12, opacity: 0.95, interactive: false }).addTo(capa);
   L.polyline(puntos, { color: "#1d4ed8", weight: 7, interactive: false }).addTo(capa);
 
+  // Tramo recto y punteado desde la posición GPS hasta el primer nodo.
+  if (puntoUsuario) {
+    L.polyline([puntoUsuario, puntos[0]], { color: "#1d4ed8", weight: 5, dashArray: "2 10", interactive: false }).addTo(capa);
+  }
+
   const limites = L.latLngBounds(puntos);
   if (puntoUsuario) limites.extend(puntoUsuario);
   mapa.fitBounds(limites, {
@@ -128,5 +133,23 @@ export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
     maxZoom: 18,
     animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
+  return capa;
+}
+
+/** Acomoda el mapa para que se vean todos los lugares en la parte que no tapa el panel. */
+export function encuadrarCampus(mapa, marcadores, margen) {
+  const limites = L.latLngBounds([...marcadores.values()].map((marcador) => marcador.getLatLng()));
+  mapa.fitBounds(limites, {
+    paddingTopLeft: [margen.izquierda + 12, 32],
+    paddingBottomRight: [margen.derecha, margen.abajo + 16],
+    animate: false,
+  });
+}
+
+/** Punto azul con la posición del usuario y un círculo con la precisión del GPS. */
+export function dibujarUbicacion(mapa, { lat, lng, precision }) {
+  const capa = L.layerGroup().addTo(mapa);
+  L.circle([lat, lng], { radius: precision, color: "#1d4ed8", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(capa);
+  L.circleMarker([lat, lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#1d4ed8", fillOpacity: 1, interactive: false }).addTo(capa);
   return capa;
 }

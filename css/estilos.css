@@ -130,6 +130,10 @@ body {
   place-items: center;
 }
 
+.marcador:focus-visible {
+  border-radius: 50%;
+}
+
 .marcador__punto {
   display: grid;
   place-items: center;
@@ -570,7 +574,7 @@ select[aria-invalid="true"] {
 /* ---------- Medio de transporte y accesibilidad ---------- */
 .medios {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -635,7 +639,7 @@ select[aria-invalid="true"] {
   accent-color: var(--azul);
 }
 
-@media (max-width: 350px) {
+@media (max-width: 350px), (orientation: landscape) and (max-width: 799px) {
   .medio span {
     flex-direction: column;
     gap: 0;
