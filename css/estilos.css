@@ -124,6 +124,133 @@ body {
   color: var(--azul);
 }
 
+/* Zona de toque de 44 px con un círculo visible más pequeño */
+.marcador {
+  display: grid;
+  place-items: center;
+}
+
+.marcador__punto {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tinta);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.45);
+  transition: transform var(--rapido);
+}
+
+.marcador__punto .icono {
+  width: 18px;
+  height: 18px;
+}
+
+.leaflet-container .etiqueta {
+  display: none;
+  padding: 1px 7px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--tinta);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
+}
+
+.etiqueta::before {
+  display: none;
+}
+
+.mapa--cerca .etiqueta {
+  display: block;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper {
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.leaflet-container .leaflet-popup-content {
+  margin: 14px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.globo__nombre {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Botones ---------- */
+button {
+  font-size: 1rem;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.boton-icono {
+  display: grid;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  padding: 0;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 0;
+  border-radius: 50%;
+  transition: background-color var(--rapido);
+}
+
+.boton-icono:active {
+  background: #cfdcfb;
+}
+
+.boton-icono[aria-pressed="true"] {
+  color: #fff;
+  background: var(--tinta);
+}
+
+.boton-icono[aria-busy="true"] .icono {
+  animation: latido 900ms ease-in-out infinite alternate;
+}
+
+@keyframes latido {
+  to {
+    opacity: 0.3;
+  }
+}
+
+.controles {
+  position: fixed;
+  z-index: 10;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  display: grid;
+  gap: 10px;
+}
+
+.controles .boton-icono {
+  box-shadow: var(--sombra);
+}
+
+/* Botones de zoom (solo con mouse): debajo de los controles propios */
+.leaflet-top.leaflet-right {
+  top: calc(120px + env(safe-area-inset-top));
+  right: 4px;
+}
+
+.leaflet-touch .leaflet-bar a,
+.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  color: var(--tinta);
+}
+
 /* Hover solo donde hay mouse: en el celular se quedaría "pegado" después de tocar */
 @media (hover: hover) {
   .boton-icono:not([aria-pressed="true"]):hover {

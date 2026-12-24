@@ -89,7 +89,7 @@ en OpenStreetMap.
 
 - [x] 1. Crear el repositorio en GitHub y subir esta carpeta (https://github.com/Boombomb1/rutas-espoch)
 - [x] 2. `index.html` con mapa Leaflet centrado en la ESPOCH
-- [ ] 3. `campus.json` con 10–15 puntos de prueba
+- [x] 3. `campus.json` con 10–15 puntos de prueba
 - [ ] 4. Clase `Grafo` + `MinHeap` + `Dijkstra` (con pruebas en consola)
 - [ ] 5. Dibujar la ruta en el mapa con distancia y tiempo estimado
 - [ ] 6. Selector de medio de transporte y casilla de accesibilidad
