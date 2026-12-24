@@ -88,7 +88,7 @@ en OpenStreetMap.
 ## Hoja de ruta
 
 - [x] 1. Crear el repositorio en GitHub y subir esta carpeta (https://github.com/Boombomb1/rutas-espoch)
-- [ ] 2. `index.html` con mapa Leaflet centrado en la ESPOCH
+- [x] 2. `index.html` con mapa Leaflet centrado en la ESPOCH
 - [ ] 3. `campus.json` con 10–15 puntos de prueba
 - [ ] 4. Clase `Grafo` + `MinHeap` + `Dijkstra` (con pruebas en consola)
 - [ ] 5. Dibujar la ruta en el mapa con distancia y tiempo estimado
@@ -105,4 +105,7 @@ en OpenStreetMap.
 - Ir marcando la hoja de ruta de arriba cuando se termine un paso.
 - No usar frameworks ni librerías de grafos; solo Leaflet para el mapa.
 - Probar en el navegador antes de hacer commit.
+- Para el diseño de la interfaz usar las skills del proyecto: ui-ux-pro-max (estilo, colores,
+  accesibilidad, botones grandes para el celular) e impeccable (pulir y revisar la interfaz).
+  Diseño mobile-first: primero se ve bien en el celular, después en la PC.
 - Commits en español, cortos: "Agrega clase Grafo", "Corrige Dijkstra".

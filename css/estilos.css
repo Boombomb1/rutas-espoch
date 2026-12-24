@@ -1,0 +1,141 @@
+/*
+ * Estilos de RutasESPOCH. Se escriben primero para el celular; la PC se ajusta al final.
+ * Se usa caminando y al sol: fondo claro, texto oscuro, contraste alto y botones de 48 px o más.
+ */
+
+/* Atkinson Hyperlegible: letra creada para que los caracteres parecidos no se confundan. */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../vendor/fuentes/atkinson-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("../vendor/fuentes/atkinson-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --azul: #1d4ed8; /*        acción, origen y ruta */
+  --azul-presionado: #1e3a8a;
+  --azul-suave: #e8eefe;
+  --naranja: #b93a07; /*     destino */
+  --tinta: #0f172a;
+  --tinta-suave: #475569;
+  --papel: #ffffff;
+  --papel-2: #f1f5fd;
+  --borde: #7c8aa0; /*       3:1 sobre blanco: se distinguen los campos */
+  --linea: #d8e0ee;
+  --error: #b01c1c;
+  --error-suave: #fdecec;
+  --radio: 12px;
+  --toque: 48px; /*          tamaño mínimo de lo que se toca */
+  --sombra: 0 2px 10px rgb(15 23 42 / 0.2);
+  --rapido: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none; /* evita recargar la página al arrastrar hacia abajo */
+}
+
+body,
+button,
+select,
+.leaflet-container {
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+body {
+  color: var(--tinta);
+  background: var(--papel-2);
+  font-size: 1rem;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--azul);
+  color: #fff;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.icono {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Mapa ---------- */
+.mapa {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #e9edf2;
+}
+
+.leaflet-top.leaflet-left {
+  top: env(safe-area-inset-top);
+  left: env(safe-area-inset-left);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  margin: 0;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: var(--tinta);
+  background: rgb(255 255 255 / 0.9);
+  border-radius: 0 0 8px 0;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--azul);
+}
+
+/* Hover solo donde hay mouse: en el celular se quedaría "pegado" después de tocar */
+@media (hover: hover) {
+  .boton-icono:not([aria-pressed="true"]):hover {
+    background: #e8eefe;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
