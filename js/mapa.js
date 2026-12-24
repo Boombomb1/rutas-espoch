@@ -5,7 +5,7 @@
 const L = window.L;
 
 const CENTRO_ESPOCH = [-1.6568, -78.6775];
-const LIMITES = [[-1.678, -78.705], [-1.636, -78.652]];
+const LIMITES = [[-1.72, -78.74], [-1.6, -78.62]];
 
 /** Crea el mapa centrado en la ESPOCH con las imágenes de OpenStreetMap. */
 export function crearMapa(idElemento) {
@@ -13,6 +13,7 @@ export function crearMapa(idElemento) {
     center: CENTRO_ESPOCH,
     zoom: 16,
     minZoom: 14,
+    zoomSnap: 0.5, // niveles intermedios: el campus se ajusta mejor a pantallas pequeñas
     maxBounds: LIMITES,
     zoomControl: false,
     attributionControl: false,
@@ -86,13 +87,13 @@ export function crearCapaGrafo({ nodos, aristas }) {
   const capa = L.layerGroup();
   for (const arista of aristas) {
     const estilo = arista.accesible ? "" : "6 7"; // punteada = no accesible
-    L.polyline(arista.trazo, { color: "#0f172a", weight: 3, opacity: 0.75, dashArray: estilo })
+    L.polyline(arista.trazo, { className: "linea-grafo", weight: 3, opacity: 0.75, dashArray: estilo })
       .bindTooltip(`${arista.distancia} m`, { sticky: true })
       .addTo(capa);
   }
   for (const nodo of nodos) {
     if (nodo.tipo !== "cruce") continue;
-    L.circleMarker([nodo.lat, nodo.lng], { radius: 7, color: "#0f172a", weight: 3, fillColor: "#fff", fillOpacity: 1 })
+    L.circleMarker([nodo.lat, nodo.lng], { className: "cruce-grafo", radius: 7, weight: 3, fillOpacity: 1 })
       .bindTooltip(nodo.nombre)
       .addTo(capa);
   }
@@ -111,19 +112,20 @@ export function resaltarExtremos(marcadores, origen, destino) {
 
 /**
  * Dibuja la ruta: une el trazo de cada arista en una sola línea.
- * Van dos líneas, una blanca ancha debajo y una azul encima, para que se distinga del mapa.
+ * Van dos líneas, un borde ancho debajo y la ruta encima, para que se distinga del mapa.
+ * Los colores están en estilos.css, porque cambian con el modo oscuro.
  * margen = { derecha, abajo, izquierda }: espacio que ocupa el panel, en píxeles.
  */
 export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
   const puntos = ruta.aristas.flatMap((arista) => arista.trazo);
   const capa = L.layerGroup().addTo(mapa);
 
-  L.polyline(puntos, { color: "#fff", weight: 12, opacity: 0.95, interactive: false }).addTo(capa);
-  L.polyline(puntos, { color: "#1d4ed8", weight: 7, interactive: false }).addTo(capa);
+  L.polyline(puntos, { className: "linea-borde", weight: 12, opacity: 0.95, interactive: false }).addTo(capa);
+  L.polyline(puntos, { className: "linea-ruta", weight: 7, interactive: false }).addTo(capa);
 
   // Tramo recto y punteado desde la posición GPS hasta el primer nodo.
   if (puntoUsuario) {
-    L.polyline([puntoUsuario, puntos[0]], { color: "#1d4ed8", weight: 5, dashArray: "2 10", interactive: false }).addTo(capa);
+    L.polyline([puntoUsuario, puntos[0]], { className: "linea-ruta", weight: 5, dashArray: "2 10", interactive: false }).addTo(capa);
   }
 
   const limites = L.latLngBounds(puntos);
@@ -150,7 +152,7 @@ export function encuadrarCampus(mapa, marcadores, margen) {
 /** Punto azul con la posición del usuario y un círculo con la precisión del GPS. */
 export function dibujarUbicacion(mapa, { lat, lng, precision }) {
   const capa = L.layerGroup().addTo(mapa);
-  L.circle([lat, lng], { radius: precision, color: "#1d4ed8", weight: 1, fillOpacity: 0.12, interactive: false }).addTo(capa);
-  L.circleMarker([lat, lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#1d4ed8", fillOpacity: 1, interactive: false }).addTo(capa);
+  L.circle([lat, lng], { className: "gps-precision", radius: precision, weight: 1, fillOpacity: 0.15, interactive: false }).addTo(capa);
+  L.circleMarker([lat, lng], { className: "gps-punto", radius: 9, weight: 3, fillOpacity: 1, interactive: false }).addTo(capa);
   return capa;
 }

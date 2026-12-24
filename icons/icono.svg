@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><g transform="translate(256 256) scale(1) translate(-256 -256)"><path d="M136 384 136 256 376 256 376 128" fill="none" stroke="#fff" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/><circle cx="136" cy="384" r="52" fill="#fff"/><circle cx="256" cy="256" r="40" fill="#fff"/><rect x="322" y="74" width="108" height="108" rx="20" fill="#ffb38a" stroke="#fff" stroke-width="16"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1d4ed8"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
+    <!-- Grafo: seis nodos y sus aristas, en forma de celda de panal -->
+    <polygon points="256,70 417.1,163 417.1,349 256,442 94.9,349 94.9,163" fill="none" stroke="#fff" stroke-width="20" stroke-linejoin="round"/>
+    <circle cx="256" cy="70" r="34" fill="#fff"/>
+    <circle cx="417.1" cy="163" r="34" fill="#ff9c6b" stroke="#fff" stroke-width="12"/>
+    <circle cx="417.1" cy="349" r="34" fill="#fff"/>
+    <circle cx="256" cy="442" r="34" fill="#fff"/>
+    <circle cx="94.9" cy="349" r="34" fill="#fff"/>
+    <circle cx="94.9" cy="163" r="34" fill="#fff"/>
+    <!-- Abejita -->
+    <g transform="rotate(30 256 256)">
+      <g fill="#dbe6ff" stroke="#0f172a" stroke-width="9">
+        <ellipse cx="186" cy="232" rx="56" ry="33" transform="rotate(24 186 232)"/>
+        <ellipse cx="326" cy="232" rx="56" ry="33" transform="rotate(-24 326 232)"/>
+      </g>
+      <path d="M242 168q-6-26-26-32M270 168q6-26 26-32" fill="none" stroke="#0f172a" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="256" cy="188" r="34" fill="#0f172a"/>
+      <clipPath id="c"><ellipse cx="256" cy="276" rx="52" ry="76"/></clipPath>
+      <g clip-path="url(#c)"><rect x="200" y="196" width="112" height="160" fill="#ffc92e"/><path d="M200 252h112M200 300h112" stroke="#0f172a" stroke-width="24"/></g>
+      <ellipse cx="256" cy="276" rx="52" ry="76" fill="none" stroke="#0f172a" stroke-width="9"/>
+    </g>
+  </g>
+</svg>

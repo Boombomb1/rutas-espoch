@@ -6,7 +6,7 @@
  * - Imágenes del mapa: primero la copia guardada. Solo se guardan las zonas que la persona
  *   ya vio, porque OpenStreetMap no permite descargar el mapa en bloque.
  */
-const CACHE_APP = "rutas-espoch-app-v2"; // subir el número si cambia la lista de archivos
+const CACHE_APP = "rutas-espoch-app-v3"; // subir el número si cambia la lista de archivos
 const CACHE_MAPA = "rutas-espoch-mapa-v1";
 const MAX_IMAGENES = 300;
 

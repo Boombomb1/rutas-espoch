@@ -21,6 +21,8 @@
   --azul: #1d4ed8; /*        acción, origen y ruta */
   --azul-presionado: #1e3a8a;
   --azul-suave: #e8eefe;
+  --azul-toque: #cfdcfb; /*  fondo de un botón claro mientras se presiona */
+  --sobre-color: #ffffff; /* texto e íconos sobre azul, naranja o tinta */
   --naranja: #b93a07; /*     destino */
   --tinta: #0f172a;
   --tinta-suave: #475569;
@@ -33,7 +35,30 @@
   --radio: 12px;
   --toque: 48px; /*          tamaño mínimo de lo que se toca */
   --sombra: 0 2px 10px rgb(15 23 42 / 0.2);
+  --filtro-mapa: none;
   --rapido: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Modo oscuro: solo cambian los colores. El azul y el naranja se aclaran para que resalten. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark; /* listas, casillas y barras del navegador también oscuras */
+  --azul: #8fb0ff;
+  --azul-presionado: #b5cbff;
+  --azul-suave: #223050;
+  --azul-toque: #2f4373;
+  --sobre-color: #0b1220;
+  --naranja: #ff9c6b;
+  --tinta: #eef2fb;
+  --tinta-suave: #adb9ce;
+  --papel: #141b2b;
+  --papel-2: #202a3f;
+  --borde: #71809b;
+  --linea: #2d3951;
+  --error: #ffaaaa;
+  --error-suave: #40202a;
+  --sombra: 0 2px 10px rgb(0 0 0 / 0.5);
+  /* OpenStreetMap solo da imágenes claras: se invierten y se recupera el tono de cada color */
+  --filtro-mapa: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.88) saturate(0.7);
 }
 
 *,
@@ -67,7 +92,7 @@ body {
 
 ::selection {
   background: var(--azul);
-  color: #fff;
+  color: var(--sobre-color);
 }
 
 [hidden] {
@@ -103,7 +128,39 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: #e9edf2;
+  background: var(--papel-2);
+}
+
+.leaflet-tile-pane {
+  filter: var(--filtro-mapa);
+}
+
+/* Líneas y puntos que dibuja mapa.js */
+.linea-borde {
+  stroke: var(--papel);
+}
+
+.linea-ruta {
+  stroke: var(--azul);
+}
+
+.linea-grafo {
+  stroke: var(--tinta);
+}
+
+.cruce-grafo {
+  stroke: var(--tinta);
+  fill: var(--papel);
+}
+
+.gps-precision {
+  stroke: var(--azul);
+  fill: var(--azul);
+}
+
+.gps-punto {
+  stroke: var(--papel);
+  fill: var(--azul);
 }
 
 .leaflet-top.leaflet-left {
@@ -116,7 +173,7 @@ body {
   padding: 2px 8px;
   font-size: 0.75rem;
   color: var(--tinta);
-  background: rgb(255 255 255 / 0.9);
+  background: var(--papel);
   border-radius: 0 0 8px 0;
 }
 
@@ -140,9 +197,9 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  color: #fff;
+  color: var(--sobre-color);
   background: var(--tinta);
-  border: 2px solid #fff;
+  border: 2px solid var(--papel);
   box-shadow: 0 1px 4px rgb(15 23 42 / 0.45);
   transition: transform var(--rapido);
 }
@@ -158,6 +215,7 @@ body {
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--tinta);
+  background: var(--papel);
   border: 0;
   border-radius: 6px;
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
@@ -169,6 +227,12 @@ body {
 
 .mapa--cerca .etiqueta {
   display: block;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  color: var(--tinta);
+  background: var(--papel);
 }
 
 .leaflet-container .leaflet-popup-content-wrapper {
@@ -227,11 +291,11 @@ button {
 }
 
 .boton-icono:active {
-  background: #cfdcfb;
+  background: var(--azul-toque);
 }
 
 .boton-icono[aria-pressed="true"] {
-  color: #fff;
+  color: var(--sobre-color);
   background: var(--tinta);
 }
 
@@ -260,7 +324,7 @@ button {
 
 /* Botones de zoom (solo con mouse): debajo de los controles propios */
 .leaflet-top.leaflet-right {
-  top: calc(120px + env(safe-area-inset-top));
+  top: calc(178px + env(safe-area-inset-top));
   right: 4px;
 }
 
@@ -270,6 +334,8 @@ button {
   height: 44px;
   line-height: 44px;
   color: var(--tinta);
+  background: var(--papel);
+  border-color: var(--linea);
 }
 
 .boton-principal,
@@ -285,7 +351,7 @@ button {
   width: 100%;
   min-height: 52px;
   font-size: 1.125rem;
-  color: #fff;
+  color: var(--sobre-color);
   background: var(--azul);
   border: 0;
 }
@@ -301,7 +367,7 @@ button {
 }
 
 .boton-secundario:active {
-  background: #cfdcfb;
+  background: var(--azul-toque);
 }
 
 /* ---------- Panel inferior ---------- */
@@ -309,18 +375,80 @@ button {
   position: fixed;
   z-index: 20;
   inset: auto 0 0;
-  max-height: 68vh;
-  max-height: 68dvh;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  max-height: 72vh;
+  max-height: 72dvh;
   background: var(--papel);
   border-radius: 18px 18px 0 0;
   box-shadow: 0 -2px 16px rgb(15 23 42 / 0.2);
 }
 
+.panel__contenido {
+  min-height: 0;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Barra con la flecha. Abierto: solo la flecha. Oculto: también el resumen de la ruta */
+.plegar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--tinta-suave);
+  background: none;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  touch-action: none; /* el gesto de deslizar lo maneja app.js */
+}
+
+.plegar:focus-visible {
+  outline-offset: -4px;
+}
+
+.plegar__texto {
+  display: none;
+}
+
+.panel[data-plegado="true"] .panel__contenido {
+  display: none;
+}
+
+.panel[data-plegado="true"] .plegar {
+  justify-content: space-between;
+  min-height: 60px;
+  padding-bottom: env(safe-area-inset-bottom);
+  color: var(--tinta);
+}
+
+.panel[data-plegado="true"] .plegar__texto {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.panel[data-plegado="true"] .plegar .icono {
+  transform: rotate(180deg);
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.encabezado img {
+  flex: none;
+}
+
 h1 {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 1.25rem;
   line-height: 1.2;
   text-wrap: balance;
@@ -474,7 +602,7 @@ select[aria-invalid="true"] {
 }
 
 /* En el celular, con una ruta en pantalla el panel se achica para dejar ver el mapa */
-.panel[data-estado="ruta"] h1,
+.panel[data-estado="ruta"] .encabezado,
 .panel[data-estado="ruta"] .campos,
 .panel[data-estado="ruta"] .boton-principal {
   display: none;
@@ -612,7 +740,7 @@ select[aria-invalid="true"] {
 }
 
 .medio input:checked + span {
-  color: #fff;
+  color: var(--sobre-color);
   background: var(--azul);
   border-color: var(--azul);
 }
@@ -652,20 +780,60 @@ select[aria-invalid="true"] {
     inset: 0 auto 0 0;
     width: min(380px, 46vw);
     max-height: none;
-    padding: calc(20px + env(safe-area-inset-top)) 20px 20px calc(20px + env(safe-area-inset-left));
     border-radius: 0;
     box-shadow: 2px 0 16px rgb(15 23 42 / 0.16);
+  }
+
+  .panel__contenido {
+    padding: calc(20px + env(safe-area-inset-top)) 20px 20px calc(20px + env(safe-area-inset-left));
+  }
+
+  .panel[data-plegado="true"] {
+    width: env(safe-area-inset-left, 0);
+  }
+
+  /* La flecha pasa a ser una pestaña en el borde derecho del panel */
+  .plegar,
+  .panel[data-plegado="true"] .plegar {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    justify-content: center;
+    width: 44px;
+    min-height: 72px;
+    margin-top: -36px;
+    padding: 0;
+    color: var(--tinta);
+    background: var(--papel);
+    border-radius: 0 var(--radio) var(--radio) 0;
+    box-shadow: 4px 2px 8px rgb(15 23 42 / 0.16);
+  }
+
+  .panel[data-plegado="true"] .plegar__texto {
+    display: none;
+  }
+
+  .plegar .icono {
+    transform: rotate(90deg);
+  }
+
+  .panel[data-plegado="true"] .plegar .icono {
+    transform: rotate(-90deg);
   }
 
   .leaflet-top.leaflet-left {
     left: min(380px, 46vw);
   }
+
+  .panel[data-plegado="true"] ~ .mapa .leaflet-top.leaflet-left {
+    left: env(safe-area-inset-left);
+  }
 }
 
 /* Con espacio de sobra no hace falta achicar el panel: se ve todo a la vez */
 @media (min-width: 800px) and (min-height: 600px) {
-  .panel[data-estado="ruta"] h1 {
-    display: block;
+  .panel[data-estado="ruta"] .encabezado {
+    display: flex;
   }
 
   .panel[data-estado="ruta"] .campos {
@@ -680,7 +848,11 @@ select[aria-invalid="true"] {
 /* Hover solo donde hay mouse: en el celular se quedaría "pegado" después de tocar */
 @media (hover: hover) {
   .boton-icono:not([aria-pressed="true"]):hover {
-    background: #e8eefe;
+    background: var(--azul-suave);
+  }
+
+  .plegar:hover {
+    color: var(--azul);
   }
 
   .boton-principal:hover {

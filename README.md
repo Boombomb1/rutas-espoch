@@ -34,6 +34,9 @@ No funciona abriendo `index.html` con doble clic, porque el navegador bloquea lo
 El botón de nodos conectados, arriba a la derecha, muestra el grafo sobre el mapa. Los caminos
 punteados son los que se evitan con la ruta accesible.
 
+El panel se oculta con la flecha (en el celular también deslizando) y el botón de la luna activa
+el modo oscuro, que se recuerda para la próxima visita.
+
 Velocidades usadas: a pie 1,3 m/s, bicicleta 4,2 m/s y vehículo 5,6 m/s.
 
 ## Pruebas

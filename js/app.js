@@ -37,6 +37,8 @@ let capaRuta = null;
 let capaUbicacion = null;
 let ubicacion = null; // { lat, lng, precision, nodo, distancia } cuando se usa el GPS
 
+prepararPanel();
+prepararTema();
 iniciar();
 
 async function iniciar() {
@@ -146,6 +148,7 @@ function calcularRuta() {
 
   if (ruta) mostrarRuta(ruta, filtro);
   else mostrarSinRuta(origen, destino, filtro);
+  actualizarTextoPanel(ruta ? `${formatearTiempo(ruta.tiempo)}, ${formatearDistancia(ruta.distancia)} ${MEDIOS[filtro.medio]}` : "No hay ruta");
 }
 
 function mensajeMismoPunto(destino) {
@@ -248,6 +251,91 @@ function volverAElegir() {
   $("resumen").hidden = true;
   $("detalle").hidden = true;
   $("detalle").open = false;
+  actualizarTextoPanel("¿A dónde vas?");
+}
+
+/* ---------- Panel plegable ---------- */
+
+function prepararPanel() {
+  const boton = $("plegar");
+  let inicioY = null;
+  let deslizo = false;
+
+  boton.addEventListener("click", () => {
+    // Al terminar de deslizar, el navegador también manda un click: ese no cuenta.
+    if (!deslizo) plegarPanel(panel.dataset.plegado === "false");
+    deslizo = false;
+  });
+
+  // Deslizar la barra: hacia abajo oculta el panel y hacia arriba lo muestra.
+  boton.addEventListener("pointerdown", (evento) => {
+    inicioY = evento.clientY;
+    deslizo = false;
+    boton.setPointerCapture(evento.pointerId);
+  });
+  boton.addEventListener("pointerup", (evento) => {
+    const recorrido = evento.clientY - inicioY;
+    if (panelAlCostado() || Math.abs(recorrido) < 20) return;
+    deslizo = true;
+    plegarPanel(recorrido > 0);
+  });
+}
+
+function plegarPanel(plegar) {
+  if (panel.dataset.plegado === String(plegar)) return;
+  const antes = panel.getBoundingClientRect();
+  panel.dataset.plegado = String(plegar);
+  $("plegar").setAttribute("aria-expanded", String(!plegar));
+  etiquetarBotonPanel();
+
+  // El panel se desliza desde donde estaba hasta su nuevo lugar.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const despues = panel.getBoundingClientRect();
+  const x = antes.right - despues.right;
+  const y = antes.top - despues.top;
+  panel.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], {
+    duration: 220,
+    easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  });
+}
+
+/** En PC y con el celular acostado, el panel va a la izquierda y no abajo. */
+function panelAlCostado() {
+  return panel.getBoundingClientRect().height >= window.innerHeight;
+}
+
+/** Texto que queda a la vista en el celular cuando el panel está oculto. */
+function actualizarTextoPanel(texto) {
+  $("plegar-texto").textContent = texto;
+  etiquetarBotonPanel();
+}
+
+function etiquetarBotonPanel() {
+  const plegado = panel.dataset.plegado === "true";
+  $("plegar").setAttribute("aria-label", plegado ? `Mostrar panel: ${$("plegar-texto").textContent}` : "Ocultar panel");
+}
+
+/* ---------- Modo oscuro ---------- */
+
+function prepararTema() {
+  aplicarTema(document.documentElement.dataset.tema);
+  $("boton-tema").addEventListener("click", () => {
+    const tema = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+    aplicarTema(tema);
+    try {
+      localStorage.setItem("tema", tema); // se recuerda para la próxima visita
+    } catch {
+      // Con el almacenamiento bloqueado el tema cambia igual, solo que no se recuerda.
+    }
+  });
+}
+
+function aplicarTema(tema) {
+  const oscuro = tema === "oscuro";
+  document.documentElement.dataset.tema = tema;
+  $("boton-tema").setAttribute("aria-pressed", String(oscuro));
+  $("boton-tema").querySelector("use").setAttribute("href", `icons/iconos.svg#${oscuro ? "sol" : "luna"}`);
+  document.querySelector('meta[name="theme-color"]').content = oscuro ? "#141b2b" : "#1d4ed8";
 }
 
 /* ---------- Ubicación del usuario ---------- */
@@ -334,7 +422,7 @@ function crearBoton(texto, alTocar) {
 /** Espacio que tapa el panel, para que la ruta quede centrada en la parte visible. */
 function margenDelPanel() {
   const caja = panel.getBoundingClientRect();
-  const alCostado = caja.height >= window.innerHeight;
+  const alCostado = panelAlCostado();
   return {
     izquierda: alCostado ? caja.width : 0,
     abajo: alCostado ? 0 : caja.height,
@@ -366,6 +454,7 @@ function pedirDato(select, mensaje) {
 function mostrarAviso(mensaje) {
   $("aviso").textContent = mensaje;
   $("aviso").hidden = false;
+  plegarPanel(false); // con el panel oculto no se leería
 }
 
 function ocultarAviso() {

@@ -7,6 +7,16 @@
   <title>RutasESPOCH: rutas dentro del campus</title>
   <meta name="description" content="Encuentra la mejor ruta a pie, en bicicleta o en vehículo dentro del campus de la ESPOCH, en Riobamba.">
   <meta name="theme-color" content="#1d4ed8">
+  <script>
+    // Va aquí arriba para aplicar el tema antes de pintar y evitar un destello blanco.
+    // Manda lo que la persona eligió; si no ha elegido, se usa el tema del celular o la PC.
+    (() => {
+      let tema = null;
+      try { tema = localStorage.getItem("tema"); } catch { /* almacenamiento bloqueado */ }
+      tema ??= matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+      document.documentElement.dataset.tema = tema;
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icono.svg" type="image/svg+xml">
   <!-- iPhone no usa los íconos del manifest: necesita estas etiquetas -->
@@ -20,64 +30,75 @@
 </head>
 <body>
   <!-- El panel va antes que el mapa para que el teclado y los lectores lleguen primero a él -->
-  <main id="panel" class="panel" data-estado="elegir">
-    <h1>¿A dónde vas en la ESPOCH?</h1>
+  <main id="panel" class="panel" data-estado="elegir" data-plegado="false">
+    <!-- Flecha para ocultar o mostrar el panel. En el celular también se puede deslizar -->
+    <button type="button" id="plegar" class="plegar" aria-expanded="true" aria-controls="contenido" aria-label="Ocultar panel">
+      <span id="plegar-texto" class="plegar__texto">¿A dónde vas?</span>
+      <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#abajo"></use></svg>
+    </button>
 
-    <form id="formulario" novalidate>
-      <div class="campos">
-        <div class="campo campo--origen">
-          <label for="origen">Desde</label>
-          <select id="origen" required>
-            <option value="">Elige el punto de partida</option>
-          </select>
+    <div id="contenido" class="panel__contenido">
+      <header class="encabezado">
+        <img src="icons/icono.svg" alt="" width="40" height="40">
+        <h1>¿A dónde vas en la ESPOCH?</h1>
+      </header>
+
+      <form id="formulario" novalidate>
+        <div class="campos">
+          <div class="campo campo--origen">
+            <label for="origen">Desde</label>
+            <select id="origen" required>
+              <option value="">Elige el punto de partida</option>
+            </select>
+          </div>
+          <div class="campo campo--destino">
+            <label for="destino">Hasta</label>
+            <select id="destino" required>
+              <option value="">Elige el destino</option>
+            </select>
+          </div>
+          <button type="button" id="intercambiar" class="boton-icono" aria-label="Intercambiar origen y destino">
+            <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#intercambiar"></use></svg>
+          </button>
         </div>
-        <div class="campo campo--destino">
-          <label for="destino">Hasta</label>
-          <select id="destino" required>
-            <option value="">Elige el destino</option>
-          </select>
-        </div>
-        <button type="button" id="intercambiar" class="boton-icono" aria-label="Intercambiar origen y destino">
-          <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#intercambiar"></use></svg>
-        </button>
-      </div>
 
-      <!-- Resumen de la ruta. aria-live: los lectores de pantalla anuncian el cambio -->
-      <div id="resumen" class="resumen" aria-live="polite" hidden></div>
+        <!-- Resumen de la ruta. aria-live: los lectores de pantalla anuncian el cambio -->
+        <div id="resumen" class="resumen" aria-live="polite" hidden></div>
 
-      <fieldset class="medios">
-        <legend class="solo-lector">Medio de transporte</legend>
-        <label class="medio">
-          <input type="radio" name="medio" value="pie" checked>
-          <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#pie"></use></svg>A pie</span>
+        <fieldset class="medios">
+          <legend class="solo-lector">Medio de transporte</legend>
+          <label class="medio">
+            <input type="radio" name="medio" value="pie" checked>
+            <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#pie"></use></svg>A pie</span>
+          </label>
+          <label class="medio">
+            <input type="radio" name="medio" value="bici">
+            <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#bici"></use></svg>Bicicleta</span>
+          </label>
+          <label class="medio">
+            <input type="radio" name="medio" value="vehiculo">
+            <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#vehiculo"></use></svg>Vehículo</span>
+          </label>
+        </fieldset>
+
+        <label class="accesible">
+          <input type="checkbox" id="accesible">
+          <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#accesible"></use></svg>
+          <span>Ruta accesible, sin gradas ni senderos</span>
         </label>
-        <label class="medio">
-          <input type="radio" name="medio" value="bici">
-          <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#bici"></use></svg>Bicicleta</span>
-        </label>
-        <label class="medio">
-          <input type="radio" name="medio" value="vehiculo">
-          <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#vehiculo"></use></svg>Vehículo</span>
-        </label>
-      </fieldset>
 
-      <label class="accesible">
-        <input type="checkbox" id="accesible">
-        <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#accesible"></use></svg>
-        <span>Ruta accesible, sin gradas ni senderos</span>
-      </label>
+        <p id="aviso" class="aviso" role="alert" hidden></p>
+        <button type="submit" class="boton-principal">Ver ruta</button>
+      </form>
 
-      <p id="aviso" class="aviso" role="alert" hidden></p>
-      <button type="submit" class="boton-principal">Ver ruta</button>
-    </form>
-
-    <details id="detalle" class="detalle" hidden>
-      <summary>
-        <span id="detalle-titulo"></span>
-        <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#abajo"></use></svg>
-      </summary>
-      <ol id="puntos" class="puntos"></ol>
-    </details>
+      <details id="detalle" class="detalle" hidden>
+        <summary>
+          <span id="detalle-titulo"></span>
+          <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#abajo"></use></svg>
+        </summary>
+        <ol id="puntos" class="puntos"></ol>
+      </details>
+    </div>
   </main>
 
   <div id="mapa" class="mapa" role="region" aria-label="Mapa del campus de la ESPOCH"></div>
@@ -88,6 +109,9 @@
     </button>
     <button type="button" id="boton-grafo" class="boton-icono" aria-label="Mostrar el grafo del campus" aria-pressed="false">
       <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#grafo"></use></svg>
+    </button>
+    <button type="button" id="boton-tema" class="boton-icono" aria-label="Modo oscuro" aria-pressed="false">
+      <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#luna"></use></svg>
     </button>
   </div>
 
