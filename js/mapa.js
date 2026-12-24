@@ -131,7 +131,7 @@ export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
     paddingTopLeft: [margen.izquierda + 40, 56],
     paddingBottomRight: [margen.derecha + 40, margen.abajo + 36],
     maxZoom: 18,
-    animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    animate: false, // con animación, Leaflet ignora un segundo encuadre si el primero no terminó
   });
   return capa;
 }

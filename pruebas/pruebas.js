@@ -60,8 +60,8 @@ prueba("BFS encuentra solo los nodos alcanzables", () => {
   assert.deepEqual([...pequenio.alcanzables("A", { medio: "vehiculo" })], ["A", "C"]);
 });
 
-prueba("campus.json: 17 lugares y aristas con datos completos", () => {
-  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 17);
+prueba("campus.json: 19 lugares y aristas con datos completos", () => {
+  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 19);
   for (const a of campus.aristas) {
     assert.ok(a.distancia > 0 && a.medios.length && a.trazo.length >= 2);
     assert.equal(typeof a.accesible, "boolean");
