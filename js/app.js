@@ -10,6 +10,12 @@ const panel = $("panel");
 const selOrigen = $("origen");
 const selDestino = $("destino");
 
+const MEDIOS = {
+  pie: "a pie",
+  bici: "en bicicleta",
+  vehiculo: "en vehículo",
+};
+
 // Grupos de las listas, en el orden en que se muestran.
 const GRUPOS = [
   ["Facultades", ["facultad"]],
@@ -69,6 +75,13 @@ function prepararEventos() {
     selDestino.value = origen;
     alCambiarPuntos();
   });
+
+  // Al cambiar el medio o la accesibilidad con una ruta en pantalla, se recalcula sola.
+  document.querySelectorAll('input[name="medio"], #accesible').forEach((control) =>
+    control.addEventListener("change", () => {
+      if (panel.dataset.estado === "ruta") calcularRuta();
+    }),
+  );
 }
 
 /** Id del nodo desde donde se calcula la ruta. */
@@ -78,7 +91,10 @@ function idOrigen() {
 
 /** Opciones elegidas, en el formato que esperan Grafo y Dijkstra. */
 function leerFiltro() {
-  return { medio: "pie", accesible: false };
+  return {
+    medio: document.querySelector('input[name="medio"]:checked').value,
+    accesible: $("accesible").checked,
+  };
 }
 
 function alCambiarPuntos() {
@@ -125,7 +141,7 @@ function mostrarRuta(ruta, filtro) {
     ${htmlTrayecto(ruta.nodos[0], ruta.nodos.at(-1))}
     <p class="resumen__datos">
       <span class="resumen__tiempo">${formatearTiempo(ruta.tiempo)}</span>
-      <span class="resumen__distancia">${distanciaTotal} a pie</span>
+      <span class="resumen__distancia">${distanciaTotal} ${MEDIOS[filtro.medio]}</span>
     </p>
   `;
   conectarBotonCambiar();
@@ -151,13 +167,39 @@ function mostrarRuta(ruta, filtro) {
 /** Mensaje cuando los puntos no están conectados con las opciones elegidas. */
 function mostrarSinRuta(origen, destino, filtro) {
   $("detalle").hidden = true;
+
+  // Con BFS se revisa qué otras opciones sí llegan al destino, para poder ofrecerlas.
+  const alternativas = [];
+  for (const medio of Object.keys(MEDIOS)) {
+    for (const accesible of filtro.accesible ? [true, false] : [false]) {
+      const esLaActual = medio === filtro.medio && accesible === filtro.accesible;
+      if (!esLaActual && grafo.alcanzables(origen, { medio, accesible }).has(destino)) {
+        alternativas.push({ medio, accesible });
+      }
+    }
+  }
+  // Se ofrecen primero las que mantienen la accesibilidad y máximo dos, para no saturar.
+  alternativas.sort((a, b) => b.accesible - a.accesible);
+
+  const condicion = `${MEDIOS[filtro.medio]}${filtro.accesible ? " que sea accesible" : ""}`;
   $("resumen").innerHTML = `
     ${htmlTrayecto(origen, destino)}
     <div class="sin-ruta">
-      <p class="sin-ruta__titulo">${icono("alerta")} No hay una ruta entre estos dos puntos.</p>
-      <p>Prueba con otro origen o destino.</p>
+      <p class="sin-ruta__titulo">${icono("alerta")} No hay una ruta ${condicion} entre estos dos puntos.</p>
+      <p>${alternativas.length ? "Sí puedes llegar de otra forma:" : "Prueba con otro origen o destino."}</p>
+      <div class="sin-ruta__opciones"></div>
     </div>`;
   conectarBotonCambiar();
+
+  for (const opcion of alternativas.slice(0, 2)) {
+    const texto = `Ir ${MEDIOS[opcion.medio]}${filtro.accesible && !opcion.accesible ? " (no accesible)" : ""}`;
+    const boton = crearBoton(texto, () => {
+      document.querySelector(`input[name="medio"][value="${opcion.medio}"]`).checked = true;
+      $("accesible").checked = opcion.accesible;
+      calcularRuta();
+    });
+    document.querySelector(".sin-ruta__opciones").append(boton);
+  }
 }
 
 function htmlTrayecto(origen, destino) {

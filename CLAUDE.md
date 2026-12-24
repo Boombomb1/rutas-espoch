@@ -92,7 +92,7 @@ en OpenStreetMap.
 - [x] 3. `campus.json` con 10–15 puntos de prueba
 - [x] 4. Clase `Grafo` + `MinHeap` + `Dijkstra` (con pruebas en consola)
 - [x] 5. Dibujar la ruta en el mapa con distancia y tiempo estimado
-- [ ] 6. Selector de medio de transporte y casilla de accesibilidad
+- [x] 6. Selector de medio de transporte y casilla de accesibilidad
 - [ ] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
 - [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone
 - [ ] 9. Convertir en PWA (manifest + service worker + íconos)

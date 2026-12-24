@@ -38,6 +38,28 @@
       <!-- Resumen de la ruta. aria-live: los lectores de pantalla anuncian el cambio -->
       <div id="resumen" class="resumen" aria-live="polite" hidden></div>
 
+      <fieldset class="medios">
+        <legend class="solo-lector">Medio de transporte</legend>
+        <label class="medio">
+          <input type="radio" name="medio" value="pie" checked>
+          <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#pie"></use></svg>A pie</span>
+        </label>
+        <label class="medio">
+          <input type="radio" name="medio" value="bici">
+          <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#bici"></use></svg>Bicicleta</span>
+        </label>
+        <label class="medio">
+          <input type="radio" name="medio" value="vehiculo">
+          <span><svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#vehiculo"></use></svg>Vehículo</span>
+        </label>
+      </fieldset>
+
+      <label class="accesible">
+        <input type="checkbox" id="accesible">
+        <svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#accesible"></use></svg>
+        <span>Ruta accesible, sin gradas ni senderos</span>
+      </label>
+
       <p id="aviso" class="aviso" role="alert" hidden></p>
       <button type="submit" class="boton-principal">Ver ruta</button>
     </form>

@@ -567,6 +567,81 @@ select[aria-invalid="true"] {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Medio de transporte y accesibilidad ---------- */
+.medios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.medio {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* El radio real sigue ahí (teclado y lectores), solo se hace transparente */
+.medio input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.medio span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--toque);
+  padding: 4px;
+  font-weight: 700;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio);
+  transition: background-color var(--rapido);
+}
+
+.medio input:checked + span {
+  color: #fff;
+  background: var(--azul);
+  border-color: var(--azul);
+}
+
+.medio input:focus-visible + span {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.accesible {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--toque);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.accesible input {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--azul);
+}
+
+@media (max-width: 350px) {
+  .medio span {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
 /* ---------- PC, tablet y celular acostado: el panel pasa a la izquierda ---------- */
 @media (min-width: 800px), (orientation: landscape) and (min-width: 560px) {
   .panel {
