@@ -6,7 +6,7 @@
  * - Imágenes del mapa: primero la copia guardada. Solo se guardan las zonas que la persona
  *   ya vio, porque OpenStreetMap no permite descargar el mapa en bloque.
  */
-const CACHE_APP = "rutas-espoch-app-v1"; // subir el número si cambia la lista de archivos
+const CACHE_APP = "rutas-espoch-app-v2"; // subir el número si cambia la lista de archivos
 const CACHE_MAPA = "rutas-espoch-mapa-v1";
 const MAX_IMAGENES = 300;
 
@@ -33,7 +33,9 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener("install", (evento) => {
-  evento.waitUntil(caches.open(CACHE_APP).then((cache) => cache.addAll(ARCHIVOS)));
+  // "reload" descarga del servidor sin usar la copia del navegador, que puede ser vieja.
+  const pedidos = ARCHIVOS.map((archivo) => new Request(archivo, { cache: "reload" }));
+  evento.waitUntil(caches.open(CACHE_APP).then((cache) => cache.addAll(pedidos)));
   self.skipWaiting();
 });
 
@@ -66,7 +68,9 @@ async function archivoDeLaApp(evento) {
   const cache = await caches.open(CACHE_APP);
   const guardado = await cache.match(evento.request, { ignoreSearch: true });
 
-  const deLaRed = fetch(evento.request).then(async (respuesta) => {
+  // GitHub Pages pide guardar los archivos 10 minutos. Con "no-cache" siempre se pregunta
+  // al servidor si hay una versión nueva, así los cambios se ven al recargar.
+  const deLaRed = fetch(evento.request, { cache: "no-cache" }).then(async (respuesta) => {
     if (respuesta.ok) await cache.put(evento.request, respuesta.clone());
     return respuesta;
   });
