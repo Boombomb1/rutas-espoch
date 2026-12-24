@@ -1,0 +1,97 @@
+/*
+ * Pruebas en consola de las estructuras de datos.
+ * Ejecutar desde la carpeta del proyecto:  node pruebas/pruebas.js
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Grafo } from "../js/grafo.js";
+import { MinHeap } from "../js/minheap.js";
+import { dijkstra, VELOCIDADES } from "../js/dijkstra.js";
+
+const campus = JSON.parse(readFileSync(new URL("../data/campus.json", import.meta.url), "utf8"));
+
+function prueba(nombre, funcion) {
+  funcion();
+  console.log("OK  " + nombre);
+}
+
+prueba("MinHeap devuelve los elementos de menor a mayor", () => {
+  const heap = new MinHeap();
+  const numeros = Array.from({ length: 500 }, () => Math.floor(Math.random() * 1000));
+  numeros.forEach((n) => heap.insertar(n, n));
+  const salida = [];
+  while (!heap.estaVacio()) salida.push(heap.extraerMin().valor);
+  assert.deepEqual(salida, numeros.sort((a, b) => a - b));
+  assert.equal(heap.extraerMin(), null);
+});
+
+// Grafo pequeño: A-B-C mide 200 m por un camino con gradas; A-C directo mide 500 m.
+const arista = (origen, destino, distancia, extra = {}) => ({
+  origen, destino, distancia, medios: ["pie"], accesible: true, atajo: false, ...extra,
+});
+const pequenio = Grafo.desdeJSON({
+  nodos: ["A", "B", "C", "D"].map((id) => ({ id })),
+  aristas: [
+    arista("A", "B", 100),
+    arista("B", "C", 100, { accesible: false }),
+    arista("A", "C", 500, { medios: ["pie", "vehiculo"] }),
+    arista("C", "D", 50, { dirigida: true }),
+  ],
+});
+
+prueba("Dijkstra elige el camino más corto aunque tenga más tramos", () => {
+  const ruta = dijkstra(pequenio, "A", "C", { medio: "pie" });
+  assert.deepEqual(ruta.nodos, ["A", "B", "C"]);
+  assert.equal(ruta.distancia, 200);
+  assert.ok(Math.abs(ruta.tiempo - 200 / VELOCIDADES.pie) < 1e-9);
+});
+
+prueba("Con accesibilidad se evitan las aristas no accesibles", () => {
+  assert.deepEqual(dijkstra(pequenio, "A", "C", { medio: "pie", accesible: true }).nodos, ["A", "C"]);
+});
+
+prueba("Se respetan los medios y las aristas de un solo sentido", () => {
+  assert.equal(dijkstra(pequenio, "A", "B", { medio: "vehiculo" }), null);
+  assert.ok(dijkstra(pequenio, "A", "D", { medio: "pie" }));
+  assert.equal(dijkstra(pequenio, "D", "A", { medio: "pie" }), null);
+});
+
+prueba("BFS encuentra solo los nodos alcanzables", () => {
+  assert.deepEqual([...pequenio.alcanzables("A", { medio: "vehiculo" })], ["A", "C"]);
+});
+
+prueba("campus.json: 15 lugares y aristas con datos completos", () => {
+  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 15);
+  for (const a of campus.aristas) {
+    assert.ok(a.distancia > 0 && a.medios.length && a.trazo.length >= 2);
+    assert.equal(typeof a.accesible, "boolean");
+    assert.equal(typeof a.atajo, "boolean");
+  }
+});
+
+prueba("Campus: Dijkstra coincide con Floyd-Warshall en todos los pares", () => {
+  const grafo = Grafo.desdeJSON(campus);
+  const ids = [...grafo.nodos.keys()];
+  for (const medio of Object.keys(VELOCIDADES)) {
+    for (const accesible of [false, true]) {
+      // Floyd-Warshall es otro algoritmo de rutas mínimas: sirve para comprobar el nuestro.
+      const d = new Map(ids.map((i) => [i, new Map(ids.map((j) => [j, i === j ? 0 : Infinity]))]));
+      for (const i of ids)
+        for (const a of grafo.vecinos(i, { medio, accesible }))
+          d.get(i).set(a.destino, Math.min(d.get(i).get(a.destino), a.distancia));
+      for (const k of ids) for (const i of ids) for (const j of ids)
+        d.get(i).set(j, Math.min(d.get(i).get(j), d.get(i).get(k) + d.get(k).get(j)));
+
+      for (const i of ids) {
+        const alcanzables = grafo.alcanzables(i, { medio, accesible });
+        for (const j of ids) {
+          const ruta = dijkstra(grafo, i, j, { medio, accesible });
+          assert.equal(ruta ? ruta.distancia : Infinity, d.get(i).get(j), `${i} -> ${j} (${medio})`);
+          assert.equal(ruta !== null, alcanzables.has(j));
+        }
+      }
+    }
+  }
+});
+
+console.log("\nTodas las pruebas pasaron.");

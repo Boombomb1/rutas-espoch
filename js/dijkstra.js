@@ -1,0 +1,81 @@
+/*
+ * Algoritmo de Dijkstra: el camino de menor costo entre dos nodos.
+ *
+ * Peso de una arista = distancia / velocidad del medio = segundos que toma recorrerla.
+ *
+ * Idea: siempre se procesa el nodo pendiente con menor tiempo acumulado. Como no hay pesos
+ * negativos, cuando un nodo sale del MinHeap su tiempo ya es definitivo (algoritmo voraz).
+ * Costo con MinHeap: O((V + E) log V).
+ */
+import { MinHeap } from "./minheap.js";
+
+/** Velocidades promedio en metros por segundo (estimadas para moverse dentro del campus). */
+export const VELOCIDADES = {
+  pie: 1.3, //      4,7 km/h
+  bici: 4.2, //     15 km/h
+  vehiculo: 5.6, // 20 km/h
+};
+
+export function pesoArista(arista, medio) {
+  return arista.distancia / VELOCIDADES[medio];
+}
+
+/**
+ * Devuelve { nodos, aristas, distancia, tiempo }, o null si no existe ninguna ruta.
+ * filtro = { medio, accesible }
+ */
+export function dijkstra(grafo, origen, destino, filtro) {
+  const tiempos = new Map(); //   mejor tiempo conocido hasta cada nodo
+  const anteriores = new Map(); // arista por la que se llegó a cada nodo
+  const terminados = new Set(); // nodos con tiempo definitivo
+  const pendientes = new MinHeap();
+
+  // 1. Al inicio todos están a distancia infinita, menos el origen.
+  for (const id of grafo.nodos.keys()) tiempos.set(id, Infinity);
+  tiempos.set(origen, 0);
+  pendientes.insertar(origen, 0);
+
+  while (!pendientes.estaVacio()) {
+    // 2. Sacar el nodo pendiente más cercano.
+    const { valor: actual } = pendientes.extraerMin();
+
+    // Un nodo puede estar repetido en el heap si se encontró un camino mejor después
+    // de insertarlo. La primera vez que sale es la buena; las demás se descartan.
+    if (terminados.has(actual)) continue;
+    terminados.add(actual);
+
+    // 3. Si ya salió el destino, su tiempo es definitivo y no hace falta seguir.
+    if (actual === destino) return reconstruir(origen, destino, anteriores, tiempos.get(destino));
+
+    // 4. Relajación: ¿se llega más rápido a cada vecino pasando por el nodo actual?
+    for (const arista of grafo.vecinos(actual, filtro)) {
+      const nuevoTiempo = tiempos.get(actual) + pesoArista(arista, filtro.medio);
+      if (nuevoTiempo < tiempos.get(arista.destino)) {
+        tiempos.set(arista.destino, nuevoTiempo);
+        anteriores.set(arista.destino, arista);
+        pendientes.insertar(arista.destino, nuevoTiempo);
+      }
+    }
+  }
+
+  // El heap se vació sin llegar al destino: no están conectados con este filtro.
+  return null;
+}
+
+/** Arma la ruta desde el destino hacia atrás, siguiendo la arista anterior de cada nodo. */
+function reconstruir(origen, destino, anteriores, tiempo) {
+  const aristas = [];
+  for (let actual = destino; actual !== origen; ) {
+    const arista = anteriores.get(actual);
+    aristas.push(arista);
+    actual = arista.origen;
+  }
+  aristas.reverse();
+
+  return {
+    nodos: [origen, ...aristas.map((arista) => arista.destino)],
+    aristas,
+    distancia: aristas.reduce((suma, arista) => suma + arista.distancia, 0),
+    tiempo,
+  };
+}
