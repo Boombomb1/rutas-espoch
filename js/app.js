@@ -200,11 +200,23 @@ function mostrarRuta(ruta, filtro) {
   capaRuta = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
 }
 
-/** En vehículo se puede llegar a una puerta peatonal, pero no cruzarla: hay que decirlo. */
-function htmlNotaPuerta(ruta, { medio }) {
-  if (medio !== "vehiculo") return "";
-  const puerta = [ruta.nodos[0], ruta.nodos.at(-1)].map((id) => grafo.nodos.get(id)).find((nodo) => nodo.soloPeatonal);
-  return puerta ? `<p class="resumen__nota">${puerta.nombre}: el auto llega hasta ahí, pero no puede cruzar. Es solo peatonal.</p>` : "";
+/**
+ * Avisos de la puerta de salida o de llegada:
+ * - en vehículo se llega a una puerta peatonal, pero no se cruza;
+ * - en ruta accesible, si la puerta tiene un obstáculo que se pasa con ayuda, hay que decirlo.
+ */
+function htmlNotaPuerta(ruta, { medio, accesible }) {
+  return [ruta.nodos[0], ruta.nodos.at(-1)]
+    .map((id) => grafo.nodos.get(id))
+    .map((nodo) => {
+      if (medio === "vehiculo") {
+        return nodo.soloPeatonal ? `${nodo.nombre}: el auto llega hasta ahí, pero no puede cruzar. Es solo peatonal.` : "";
+      }
+      return accesible && nodo.notaAccesible ? `${nodo.nombre}: ${nodo.notaAccesible}` : "";
+    })
+    .filter(Boolean)
+    .map((texto) => `<p class="resumen__nota">${texto}</p>`)
+    .join("");
 }
 
 /** Mensaje cuando los puntos no están conectados con las opciones elegidas. */
@@ -446,7 +458,7 @@ async function usarMiUbicacion() {
 
 /**
  * Busca el nodo más cercano a la persona, solo entre los que tienen salida con el medio y la
- * accesibilidad elegidos. Así no se empieza, por ejemplo, en una puerta con gradas.
+ * accesibilidad elegidos. Así no se empieza en un punto del que no se puede avanzar.
  */
 function ubicarEnGrafo() {
   const filtro = leerFiltro();

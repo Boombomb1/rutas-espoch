@@ -69,11 +69,11 @@ prueba("campus.json: 22 lugares y aristas con datos completos", () => {
   }
 });
 
-prueba("Puerta del Barrio Chino: el auto llega, pero a pie no cuenta como accesible", () => {
+prueba("Puerta del Barrio Chino: se llega en auto y también con ruta accesible", () => {
   const grafo = Grafo.desdeJSON(campus);
   assert.ok(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie" }));
   assert.ok(dijkstra(grafo, "FIE", "PUERTA_BARRIO", { medio: "vehiculo" }));
-  assert.equal(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie", accesible: true }), null);
+  assert.ok(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie", accesible: true }));
 });
 
 prueba("En vehículo se puede llegar a todos los lugares", () => {
