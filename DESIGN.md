@@ -38,4 +38,5 @@ Atkinson Hyperlegible 400 y 700, servida desde el proyecto. Base de 16 px; el ti
 - El panel se oculta con una flecha; en el celular deja a la vista el tiempo y la distancia.
 - Con una ruta en pantalla el panel se achica para dejar ver el mapa.
 - Íconos SVG de Lucide, trazo de 2 px. Sin emojis.
-- Transiciones de 160 ms, solo para cambios de estado; se quitan con `prefers-reduced-motion`.
+- Animación de búsqueda (cerca de 1 s) al pedir una ruta: explica cómo se calculó y se salta al tocar.
+- Las demás transiciones son de 160 ms, solo para cambios de estado; se quitan con `prefers-reduced-motion`.

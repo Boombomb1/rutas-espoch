@@ -46,6 +46,15 @@ prueba("Dijkstra elige el camino más corto aunque tenga más tramos", () => {
   assert.ok(Math.abs(ruta.tiempo - 200 / VELOCIDADES.pie) < 1e-9);
 });
 
+prueba("Los nodos explorados salen de menor a mayor tiempo y terminan en el destino", () => {
+  const { explorados, tiempo } = dijkstra(Grafo.desdeJSON(campus), "ABEJITA", "FADE", { medio: "pie" });
+  assert.equal(explorados[0].id, "ABEJITA");
+  assert.equal(explorados.at(-1).id, "FADE");
+  assert.equal(explorados.at(-1).fin, tiempo);
+  assert.equal(new Set(explorados.map((e) => e.id)).size, explorados.length);
+  explorados.slice(1).forEach((e, i) => assert.ok(e.fin >= explorados[i].fin && e.inicio < e.fin));
+});
+
 prueba("Con accesibilidad se evitan las aristas no accesibles", () => {
   assert.deepEqual(dijkstra(pequenio, "A", "C", { medio: "pie", accesible: true }).nodos, ["A", "C"]);
 });

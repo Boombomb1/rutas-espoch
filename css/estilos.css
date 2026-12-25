@@ -144,6 +144,17 @@ body {
   stroke: var(--azul);
 }
 
+/* Caminos y puntos que Dijkstra revisó (animacion.js) */
+.linea-explorada {
+  stroke: var(--azul);
+  stroke-opacity: 0.45;
+}
+
+.punto-explorado {
+  stroke: var(--azul);
+  fill: var(--papel);
+}
+
 .linea-grafo {
   stroke: var(--tinta);
 }

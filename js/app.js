@@ -7,6 +7,7 @@ import {
   crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, dibujarUbicacion, encuadrarCampus,
   resaltarExtremos, icono,
 } from "./mapa.js";
+import { animarBusqueda } from "./animacion.js";
 import { obtenerUbicacion, nodoMasCercano } from "./ubicacion.js";
 import { crearBuscador } from "./buscador.js";
 
@@ -34,6 +35,7 @@ let grafo;
 let marcadores;
 let abrirBuscador;
 let capaRuta = null;
+let terminarAnimacion = () => {};
 let capaUbicacion = null;
 let barEncontrado = ""; // id del bar al que llegó la última búsqueda de "el más cercano"
 let ubicacion = null; // { lat, lng, precision, nodo, distancia } cuando se usa el GPS
@@ -116,7 +118,7 @@ function prepararEventos() {
   // Al cambiar el medio o la accesibilidad con una ruta en pantalla, se recalcula sola.
   document.querySelectorAll('input[name="medio"], #accesible').forEach((control) =>
     control.addEventListener("change", () => {
-      if (panel.dataset.estado === "ruta") calcularRuta();
+      if (panel.dataset.estado === "ruta") calcularRuta({ animar: false });
     }),
   );
 }
@@ -155,8 +157,11 @@ function alCambiarPuntos() {
   }
 }
 
-/** Valida lo elegido, corre Dijkstra y muestra el resultado. */
-function calcularRuta() {
+/**
+ * Valida lo elegido, corre Dijkstra y muestra el resultado.
+ * animar: false al cambiar solo el medio o la accesibilidad, para no repetir la animación.
+ */
+function calcularRuta({ animar = true } = {}) {
   if (campoOrigen.value === MI_UBICACION && ubicacion) ubicarEnGrafo();
   const origen = idOrigen();
   if (!origen) return pedirDato(campoOrigen, "Elige desde dónde sales.");
@@ -174,15 +179,14 @@ function calcularRuta() {
 
   ocultarAviso();
   mapa.closePopup();
-  capaRuta?.remove();
-  capaRuta = null;
+  borrarRuta();
   ruta ??= dijkstra(grafo, origen, destino, filtro);
 
   panel.dataset.estado = "ruta";
   $("resumen").hidden = false;
   marcarPuntos();
 
-  if (ruta) mostrarRuta(ruta, filtro);
+  if (ruta) mostrarRuta(ruta, filtro, animar);
   else mostrarSinRuta(origen, destino, filtro);
   actualizarTextoPanel(ruta ? `${formatearTiempo(ruta.tiempo)}, ${formatearDistancia(ruta.distancia)} ${MEDIOS[filtro.medio]}` : "No hay ruta");
 }
@@ -197,7 +201,7 @@ function mensajeMismoPunto(destino) {
   return "El origen y el destino son el mismo lugar. Elige otro destino.";
 }
 
-function mostrarRuta(ruta, filtro) {
+function mostrarRuta(ruta, filtro, animar) {
   const distanciaTotal = formatearDistancia(ruta.distancia);
   $("resumen").innerHTML = `
     ${htmlTrayecto(ruta.nodos[0], ruta.nodos.at(-1))}
@@ -230,7 +234,9 @@ function mostrarRuta(ruta, filtro) {
     .join("");
 
   const punto = campoOrigen.value === MI_UBICACION && estaEnCampus() ? [ubicacion.lat, ubicacion.lng] : null;
-  capaRuta = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
+  const { capa, lineas } = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
+  capaRuta = capa;
+  if (animar) terminarAnimacion = animarBusqueda(mapa, ruta, lineas);
 }
 
 /** Con "el más cercano" hay que decir a cuál se llegó: en la PC el campo no lo muestra. */
@@ -312,10 +318,17 @@ function conectarBotonCambiar() {
   });
 }
 
-/** Borra la ruta y vuelve a mostrar las listas de origen y destino. */
-function volverAElegir() {
+/** Quita la ruta del mapa y, si se estaba animando, detiene la animación. */
+function borrarRuta() {
+  terminarAnimacion();
+  terminarAnimacion = () => {};
   capaRuta?.remove();
   capaRuta = null;
+}
+
+/** Borra la ruta y vuelve a mostrar las listas de origen y destino. */
+function volverAElegir() {
+  borrarRuta();
   panel.dataset.estado = "elegir";
   $("resumen").hidden = true;
   $("detalle").hidden = true;

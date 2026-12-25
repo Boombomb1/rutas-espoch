@@ -22,7 +22,8 @@ export function pesoArista(arista, medio) {
 
 /**
  * Ruta más rápida entre dos nodos.
- * Devuelve { nodos, aristas, distancia, tiempo }, o null si no existe ninguna ruta.
+ * Devuelve { nodos, aristas, distancia, tiempo, explorados }, o null si no existe ninguna ruta.
+ * explorados: los nodos en el orden en que salieron del MinHeap (lo usa la animación).
  * filtro = { medio, accesible }
  */
 export function dijkstra(grafo, origen, destino, filtro) {
@@ -45,6 +46,7 @@ function buscarRuta(grafo, origen, esMeta, filtro) {
   const tiempos = new Map(); //   mejor tiempo conocido hasta cada nodo
   const anteriores = new Map(); // arista por la que se llegó a cada nodo
   const terminados = new Set(); // nodos con tiempo definitivo
+  const explorados = []; //       lo mismo, en orden: por qué arista y en qué tiempo se llegó
   const pendientes = new MinHeap();
 
   // 1. Al inicio todos están a distancia infinita, menos el origen.
@@ -60,9 +62,13 @@ function buscarRuta(grafo, origen, esMeta, filtro) {
     // de insertarlo. La primera vez que sale es la buena; las demás se descartan.
     if (terminados.has(actual)) continue;
     terminados.add(actual);
+    const llegada = anteriores.get(actual); // el origen no tiene
+    explorados.push({ id: actual, arista: llegada, inicio: llegada ? tiempos.get(llegada.origen) : 0, fin: tiempos.get(actual) });
 
     // 3. Si ya salió una meta, su tiempo es definitivo y no hace falta seguir.
-    if (esMeta(grafo.nodos.get(actual))) return reconstruir(origen, actual, anteriores, tiempos.get(actual));
+    if (esMeta(grafo.nodos.get(actual))) {
+      return { ...reconstruir(origen, actual, anteriores, tiempos.get(actual)), explorados };
+    }
 
     // 4. Relajación: ¿se llega más rápido a cada vecino pasando por el nodo actual?
     for (const arista of grafo.vecinos(actual, filtro)) {

@@ -121,14 +121,17 @@ export function resaltarExtremos(marcadores, origen, destino) {
  * Dibuja la ruta: une el trazo de cada arista en una sola línea.
  * Van dos líneas, un borde ancho debajo y la ruta encima, para que se distinga del mapa.
  * Los colores están en estilos.css, porque cambian con el modo oscuro.
+ * Devuelve { capa, lineas }: lineas son las que dibuja poco a poco animacion.js.
  * margen = { derecha, abajo, izquierda }: espacio que ocupa el panel, en píxeles.
  */
 export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
   const puntos = ruta.aristas.flatMap((arista) => arista.trazo);
   const capa = L.layerGroup().addTo(mapa);
 
-  L.polyline(puntos, { className: "linea-borde", weight: 12, opacity: 0.95, interactive: false }).addTo(capa);
-  L.polyline(puntos, { className: "linea-ruta", weight: 7, interactive: false }).addTo(capa);
+  const lineas = [
+    L.polyline(puntos, { className: "linea-borde", weight: 12, opacity: 0.95, interactive: false }).addTo(capa),
+    L.polyline(puntos, { className: "linea-ruta", weight: 7, interactive: false }).addTo(capa),
+  ];
 
   // Tramo recto y punteado desde la posición GPS hasta el primer nodo.
   if (puntoUsuario) {
@@ -143,7 +146,7 @@ export function dibujarRuta(mapa, ruta, margen, puntoUsuario = null) {
     maxZoom: 18,
     animate: false, // con animación, Leaflet ignora un segundo encuadre si el primero no terminó
   });
-  return capa;
+  return { capa, lineas };
 }
 
 /** Acomoda el mapa para que se vean todos los lugares en la parte que no tapa el panel. */

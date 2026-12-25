@@ -28,6 +28,7 @@ No funciona abriendo `index.html` con doble clic, porque el navegador bloquea lo
 | `js/dijkstra.js` | Ruta más rápida. Peso = distancia / velocidad del medio |
 | `js/ubicacion.js` | GPS y nodo más cercano |
 | `js/buscador.js` | Buscador de lugares por nombre o alias |
+| `js/animacion.js` | Muestra en el mapa el orden en que Dijkstra revisó los puntos |
 | `js/mapa.js` | Dibujo con Leaflet |
 | `js/app.js` | Interfaz |
 | `data/campus.json` | 28 lugares, 8 cruces y los caminos entre ellos |

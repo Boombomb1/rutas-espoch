@@ -86,6 +86,7 @@ proyecto_est/
 │   ├── dijkstra.js      ruta más corta
 │   ├── ubicacion.js     GPS y nodo más cercano
 │   ├── buscador.js      buscador de lugares
+│   ├── animacion.js     onda de Dijkstra y trazado de la ruta
 │   ├── mapa.js          Leaflet: dibujar nodos, aristas y la ruta
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
@@ -163,6 +164,10 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - "Bar o cafetería más cercano" es una opción de "Hasta": un solo Dijkstra que se detiene en el
   primer bar que sale del MinHeap (`dijkstraMasCercano`). Cuenta también el Comedor.
 - Los bares se ven siempre en el mapa; de lejos salen más pequeños y debajo de los demás lugares.
+- Animación al pedir una ruta (`js/animacion.js`, cerca de 1 s): una onda con los tiempos y el orden
+  reales de Dijkstra y luego el trazado. No es una espera falsa: el resultado sale de inmediato en el
+  panel. Se salta al tocar; no sale al cambiar de medio ni con "reducir movimiento".
+- Por hacer después: botón para esconder grupos de íconos (junto con las copiadoras).
 - Sin filas, horarios ni precios: el grupo decidió que no hacen falta.
 - Logo: grafo de seis nodos en forma de panal con una abejita en el centro, por Software.
 - El service worker pide siempre la versión nueva (`cache: "no-cache"`), porque GitHub Pages hace
