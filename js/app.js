@@ -2,10 +2,10 @@
  * Interfaz de RutasESPOCH: conecta los controles de la página con el grafo y el mapa.
  */
 import { Grafo } from "./grafo.js";
-import { dijkstra } from "./dijkstra.js";
+import { dijkstra, dijkstraMasCercano } from "./dijkstra.js";
 import {
   crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, dibujarUbicacion, encuadrarCampus,
-  resaltarExtremos, icono,
+  mostrarBares, resaltarExtremos, icono,
 } from "./mapa.js";
 import { obtenerUbicacion, nodoMasCercano } from "./ubicacion.js";
 import { crearBuscador } from "./buscador.js";
@@ -25,12 +25,17 @@ const MEDIOS = {
 // Valor especial de "Desde" cuando se usa el GPS.
 const MI_UBICACION = "MI_UBICACION";
 
+// Valor especial de "Hasta": el destino no es un lugar fijo, lo decide Dijkstra.
+const BAR_CERCANO = "BAR_CERCANO";
+const esLugarParaComer = (nodo) => nodo.tipo === "bar" || nodo.tipo === "comedor";
+
 const mapa = crearMapa("mapa");
 let grafo;
 let marcadores;
 let abrirBuscador;
 let capaRuta = null;
 let capaUbicacion = null;
+let barEncontrado = ""; // id del bar al que llegó la última búsqueda de "el más cercano"
 let ubicacion = null; // { lat, lng, precision, nodo, distancia } cuando se usa el GPS
 
 prepararPanel();
@@ -56,12 +61,18 @@ async function iniciar() {
   }
 }
 
+/** Texto de los valores especiales, que no son nodos del grafo. */
+const NOMBRES_ESPECIALES = {
+  [MI_UBICACION]: "Mi ubicación (GPS)",
+  [BAR_CERCANO]: "Bar o cafetería más cercano",
+};
+
 /** Guarda el lugar en "Desde" o "Hasta" y muestra su nombre. */
 function asignar(campo, id) {
   const vacio = campo === campoOrigen ? "Elige el punto de partida" : "Elige el destino";
   campo.value = id;
-  campo.firstElementChild.textContent =
-    id === MI_UBICACION ? "Mi ubicación (GPS)" : (grafo.nodos.get(id)?.nombre ?? vacio);
+  campo.firstElementChild.textContent = NOMBRES_ESPECIALES[id] ?? grafo.nodos.get(id)?.nombre ?? vacio;
+  if (campo === campoDestino) barEncontrado = "";
 }
 
 function prepararEventos() {
@@ -73,7 +84,7 @@ function prepararEventos() {
   campoOrigen.addEventListener("click", () => {
     abrirBuscador({
       titulo: "¿Desde dónde sales?",
-      extra: { id: MI_UBICACION, nombre: "Mi ubicación (GPS)", icono: "ubicacion" },
+      extra: { id: MI_UBICACION, nombre: NOMBRES_ESPECIALES[MI_UBICACION], icono: "ubicacion" },
       alElegir: (id) => {
         if (id === MI_UBICACION) return usarMiUbicacion();
         asignar(campoOrigen, id);
@@ -84,6 +95,7 @@ function prepararEventos() {
   campoDestino.addEventListener("click", () => {
     abrirBuscador({
       titulo: "¿A dónde quieres ir?",
+      extra: { id: BAR_CERCANO, nombre: NOMBRES_ESPECIALES[BAR_CERCANO], icono: "cafe" },
       alElegir: (id) => {
         asignar(campoDestino, id);
         alCambiarPuntos();
@@ -94,8 +106,9 @@ function prepararEventos() {
 
   $("intercambiar").addEventListener("click", () => {
     // La ubicación GPS solo sirve como origen: al intercambiar se usa su nodo más cercano.
+    // Con "el más cercano" pasa lo mismo: se usa el bar encontrado.
     const origen = idOrigen();
-    asignar(campoOrigen, campoDestino.value);
+    asignar(campoOrigen, idDestino());
     asignar(campoDestino, origen);
     alCambiarPuntos();
   });
@@ -114,6 +127,20 @@ function idOrigen() {
   return campoOrigen.value;
 }
 
+/** Id del nodo de llegada. Con "el más cercano" está vacío hasta que se calcula la ruta. */
+function idDestino() {
+  return campoDestino.value === BAR_CERCANO ? barEncontrado : campoDestino.value;
+}
+
+/** Actualiza los marcadores: qué bares se ven y cuáles son el origen y el destino. */
+function marcarPuntos() {
+  const origen = idOrigen();
+  const destino = idDestino();
+  const todos = campoDestino.value === BAR_CERCANO;
+  mostrarBares(mapa, marcadores, grafo.nodos, (id) => todos || id === origen || id === destino);
+  resaltarExtremos(marcadores, origen, destino);
+}
+
 /** Opciones elegidas, en el formato que esperan Grafo y Dijkstra. */
 function leerFiltro() {
   return {
@@ -124,7 +151,8 @@ function leerFiltro() {
 
 function alCambiarPuntos() {
   ocultarAviso();
-  resaltarExtremos(marcadores, idOrigen(), campoDestino.value);
+  barEncontrado = ""; // el más cercano depende del origen: hay que buscarlo otra vez
+  marcarPuntos();
   if (panel.dataset.estado === "ruta") {
     if (idOrigen() && campoDestino.value) calcularRuta();
     else volverAElegir();
@@ -135,23 +163,28 @@ function alCambiarPuntos() {
 function calcularRuta() {
   if (campoOrigen.value === MI_UBICACION && ubicacion) ubicarEnGrafo();
   const origen = idOrigen();
-  const destino = campoDestino.value;
-
   if (!origen) return pedirDato(campoOrigen, "Elige desde dónde sales.");
-  if (!destino) return pedirDato(campoDestino, "Elige a dónde quieres ir.");
+  if (!campoDestino.value) return pedirDato(campoDestino, "Elige a dónde quieres ir.");
+
+  const filtro = leerFiltro();
+  let ruta;
+  if (campoDestino.value === BAR_CERCANO) {
+    ruta = dijkstraMasCercano(grafo, origen, esLugarParaComer, filtro);
+    if (!ruta) return pedirDato(campoDestino, "No hay un bar al que se llegue con estas opciones. Prueba con otro medio.");
+    barEncontrado = ruta.nodos.at(-1);
+  }
+  const destino = idDestino();
   if (origen === destino) return pedirDato(campoDestino, mensajeMismoPunto(destino));
 
   ocultarAviso();
   mapa.closePopup();
   capaRuta?.remove();
   capaRuta = null;
-
-  const filtro = leerFiltro();
-  const ruta = dijkstra(grafo, origen, destino, filtro);
+  ruta ??= dijkstra(grafo, origen, destino, filtro);
 
   panel.dataset.estado = "ruta";
   $("resumen").hidden = false;
-  resaltarExtremos(marcadores, origen, destino);
+  marcarPuntos();
 
   if (ruta) mostrarRuta(ruta, filtro);
   else mostrarSinRuta(origen, destino, filtro);
@@ -161,6 +194,9 @@ function calcularRuta() {
 function mensajeMismoPunto(destino) {
   if (campoOrigen.value === MI_UBICACION) {
     return `Ya estás junto a ${grafo.nodos.get(destino).nombre}. Elige otro destino.`;
+  }
+  if (campoDestino.value === BAR_CERCANO) {
+    return `${grafo.nodos.get(destino).nombre} ya es un lugar para comer. Elige otro punto de partida o un bar de la lista.`;
   }
   return "El origen y el destino son el mismo lugar. Elige otro destino.";
 }
@@ -175,6 +211,7 @@ function mostrarRuta(ruta, filtro) {
       <button type="button" id="compartir" class="boton-icono" aria-label="Compartir ruta">${icono("compartir")}</button>
     </div>
     <p id="compartir-estado" class="resumen__nota" role="status" hidden></p>
+    ${htmlNotaBar()}
     ${htmlNotaUbicacion()}
     ${htmlNotaPuerta(ruta, filtro)}
   `;
@@ -198,6 +235,12 @@ function mostrarRuta(ruta, filtro) {
 
   const punto = campoOrigen.value === MI_UBICACION && estaEnCampus() ? [ubicacion.lat, ubicacion.lng] : null;
   capaRuta = dibujarRuta(mapa, ruta, margenDelPanel(), punto);
+}
+
+/** Con "el más cercano" hay que decir a cuál se llegó: en la PC el campo no lo muestra. */
+function htmlNotaBar() {
+  if (campoDestino.value !== BAR_CERCANO) return "";
+  return `<p class="resumen__nota">El más cercano es <strong>${grafo.nodos.get(barEncontrado).nombre}</strong>.</p>`;
 }
 
 /**
@@ -447,7 +490,8 @@ async function usarMiUbicacion() {
     } else {
       mostrarAviso(`Estás lejos del campus (${formatearDistancia(ubicacion.distancia)}). La ruta empezará en ${ubicacion.nodo.nombre}, el punto más cercano a ti.`);
     }
-    resaltarExtremos(marcadores, ubicacion.nodo.id, campoDestino.value);
+    barEncontrado = "";
+    marcarPuntos();
     if (panel.dataset.estado === "ruta") calcularRuta();
   } catch (error) {
     mostrarAviso(error.message);

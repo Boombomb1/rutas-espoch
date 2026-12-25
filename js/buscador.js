@@ -8,6 +8,7 @@ import { icono, ICONO_TIPO } from "./mapa.js";
 // Grupos de la lista, en el orden en que se muestran cuando no se ha escrito nada.
 const GRUPOS = [
   ["Facultades", ["facultad"]],
+  ["Bares y cafeterías", ["bar"]],
   ["Servicios", ["biblioteca", "comedor", "deporte", "edificio", "salud"]],
   ["Entradas y paradas", ["entrada", "parada"]],
 ];
@@ -31,7 +32,8 @@ export function filtrarLugares(lugares, consulta) {
 /**
  * Prepara el buscador y devuelve la función que lo abre:
  *   abrir({ titulo, extra, alElegir })
- * extra es una opción fija opcional ({ id, nombre, icono }), como "Mi ubicación".
+ * extra es una opción fija opcional ({ id, nombre, icono }), como "Mi ubicación"
+ * o "Bar más cercano".
  */
 export function crearBuscador(nodos) {
   const lugares = nodos

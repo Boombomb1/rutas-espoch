@@ -42,6 +42,7 @@ export const ICONO_TIPO = {
   facultad: "facultad",
   biblioteca: "libro",
   comedor: "comida",
+  bar: "cafe",
   deporte: "deporte",
   edificio: "edificio",
   salud: "salud",
@@ -52,7 +53,8 @@ export function icono(nombre) {
 }
 
 /**
- * Dibuja un marcador por cada lugar. Los cruces no se dibujan: solo conectan caminos.
+ * Crea un marcador por cada lugar. Los cruces no se dibujan: solo conectan caminos.
+ * Los bares se crean pero no se muestran todavía, para no llenar el mapa (ver mostrarBares).
  * crearContenido(nodo) devuelve el elemento que se muestra al tocar el marcador.
  * Devuelve un Map id -> marcador para poder resaltarlos después.
  */
@@ -70,8 +72,8 @@ export function dibujarNodos(mapa, nodos, crearContenido) {
       }),
     })
       .bindPopup(() => crearContenido(nodo), { closeButton: false, minWidth: 210, offset: [0, -8] })
-      .bindTooltip(nodo.corto, { permanent: true, direction: "bottom", offset: [0, 12], className: "etiqueta" })
-      .addTo(mapa);
+      .bindTooltip(nodo.corto, { permanent: true, direction: "bottom", offset: [0, 12], className: "etiqueta" });
+    if (nodo.tipo !== "bar") marcador.addTo(mapa);
     marcadores.set(nodo.id, marcador);
   }
 
@@ -100,10 +102,23 @@ export function crearCapaGrafo({ nodos, aristas }) {
   return capa;
 }
 
+/**
+ * Muestra en el mapa solo los bares que hacen falta: todos si se busca el más cercano,
+ * o únicamente el que se eligió como origen o destino.
+ */
+export function mostrarBares(mapa, marcadores, nodos, seVe) {
+  for (const [id, marcador] of marcadores) {
+    if (nodos.get(id).tipo !== "bar") continue;
+    if (seVe(id)) marcador.addTo(mapa);
+    else marcador.remove();
+  }
+}
+
 /** Resalta en el mapa el origen y el destino elegidos. */
 export function resaltarExtremos(marcadores, origen, destino) {
   for (const [id, marcador] of marcadores) {
     const elemento = marcador.getElement();
+    if (!elemento) continue; // un bar que ahora no se muestra
     elemento.classList.toggle("marcador--origen", id === origen);
     elemento.classList.toggle("marcador--destino", id === destino);
     marcador.setZIndexOffset(id === origen || id === destino ? 1000 : 0);

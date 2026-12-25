@@ -7,12 +7,15 @@ Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
 GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
 
-Ya tiene: 22 lugares y 8 cruces, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
+Ya tiene: 28 lugares (6 son bares) y 8 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
 buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo y uso sin internet.
 
 Pendiente:
 - Probar en celulares reales (Android y iPhone): instalar, compartir, modo avión.
 - Probar el GPS dentro del campus. Está cerrado por festividades; hacerlo cuando reabra.
+- Servicios: ya están los bares. Siguen copiadoras (el grupo ubica 3), cajeros (3, uno es Banco del
+  Barrio) y baños. Los baños que nadie confirme llevan la etiqueta "Ubicación por confirmar".
+- Bar de Ciencias: estaba en reconstrucción y sin servicio. Agregarlo cuando reabra.
 - Atajos por pasto o tierra: el grupo va a mandar capturas del mapa con las rayas y el tipo de
   suelo. Se agregan como aristas (ver "Cómo agregar un atajo").
 - Confirmar en el campus: si siempre hay guardias que ayuden en la Puerta del Barrio Chino, si la
@@ -111,7 +114,7 @@ proyecto_est/
 ```
 
 Nodos:
-- `tipo`: facultad, biblioteca, comedor, deporte, edificio, salud, entrada, parada o cruce. Define
+- `tipo`: facultad, biblioteca, comedor, deporte, edificio, salud, bar, entrada, parada o cruce. Define
   el ícono (`ICONO_TIPO` en `mapa.js`) y el grupo en el buscador (`GRUPOS` en `buscador.js`).
 - Los `cruce` solo conectan caminos: no se dibujan ni se eligen como origen o destino.
 - `corto`: nombre en el mapa. `alias` (opcional): otras palabras para el buscador.
@@ -145,6 +148,8 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - **Centro de Idiomas**: el edificio Cambridge. **Bienestar Estudiantil**: "ESPOCH-BodegaG".
 - **CASI**: el centro médico. OpenStreetMap lo escribe mal ("CAISE").
 - **Comedor**: el Comedor Politécnico (lo ubicó Claude; nadie lo ha corregido).
+- **Bares**: Salud Pública, FIE (Telecomunicaciones), Mecánica, FADE, Pecuarias y Recursos Naturales.
+  No existen o no van: FSP Bar, APPOCH, ESPOCH-comedor y Esquina del Sabor (salen en OpenStreetMap).
 - **Puertas**: los autos entran por todas menos por la del Barrio Chino, que es solo para personas
   y tiene una gradita. El auto llega hasta ella sin cruzarla, y la ruta accesible la permite con un
   aviso de pedir ayuda al guardia.
@@ -155,6 +160,10 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - No seguir a la persona mientras camina ni avisar "te saliste de la ruta": la gente corta por el
   pasto y sería molesto. El GPS solo se usa para el punto de partida.
 - Al compartir una ruta que sale del GPS se manda el nodo más cercano, nunca la ubicación exacta.
+- "Bar o cafetería más cercano" es una opción de "Hasta": un solo Dijkstra que se detiene en el
+  primer bar que sale del MinHeap (`dijkstraMasCercano`). Cuenta también el Comedor.
+- Los bares solo se dibujan al buscar el más cercano o al elegir uno, para no llenar el mapa.
+- Sin filas, horarios ni precios: el grupo decidió que no hacen falta.
 - Logo: grafo de seis nodos en forma de panal con una abejita en el centro, por Software.
 - El service worker pide siempre la versión nueva (`cache: "no-cache"`), porque GitHub Pages hace
   guardar los archivos 10 minutos. Si se agrega un archivo a la app, ponerlo en `ARCHIVOS` y subir
@@ -172,7 +181,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [x] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
 - [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (ya está publicada; falta probar en celulares reales)
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
-- [ ] 10. Completar el campus real (22 lugares listos; faltan los atajos)
+- [ ] 10. Completar el campus real (28 lugares listos; faltan los atajos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
 
 ## Reglas para Claude Code

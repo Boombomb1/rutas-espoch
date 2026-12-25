@@ -21,10 +21,27 @@ export function pesoArista(arista, medio) {
 }
 
 /**
+ * Ruta más rápida entre dos nodos.
  * Devuelve { nodos, aristas, distancia, tiempo }, o null si no existe ninguna ruta.
  * filtro = { medio, accesible }
  */
 export function dijkstra(grafo, origen, destino, filtro) {
+  return buscarRuta(grafo, origen, (nodo) => nodo.id === destino, filtro);
+}
+
+/**
+ * Ruta al nodo más cercano que cumpla una condición, por ejemplo "que sea un bar".
+ *
+ * No hace falta correr Dijkstra una vez por cada bar: los nodos salen del MinHeap de menor a
+ * mayor tiempo, así que el PRIMER bar que sale es el más cercano. Cuesta lo mismo que una ruta.
+ * esMeta(nodo) devuelve true si el nodo sirve como destino.
+ */
+export function dijkstraMasCercano(grafo, origen, esMeta, filtro) {
+  return buscarRuta(grafo, origen, esMeta, filtro);
+}
+
+/** Dijkstra: se detiene en el primer nodo definitivo que sea una meta. */
+function buscarRuta(grafo, origen, esMeta, filtro) {
   const tiempos = new Map(); //   mejor tiempo conocido hasta cada nodo
   const anteriores = new Map(); // arista por la que se llegó a cada nodo
   const terminados = new Set(); // nodos con tiempo definitivo
@@ -44,8 +61,8 @@ export function dijkstra(grafo, origen, destino, filtro) {
     if (terminados.has(actual)) continue;
     terminados.add(actual);
 
-    // 3. Si ya salió el destino, su tiempo es definitivo y no hace falta seguir.
-    if (actual === destino) return reconstruir(origen, destino, anteriores, tiempos.get(destino));
+    // 3. Si ya salió una meta, su tiempo es definitivo y no hace falta seguir.
+    if (esMeta(grafo.nodos.get(actual))) return reconstruir(origen, actual, anteriores, tiempos.get(actual));
 
     // 4. Relajación: ¿se llega más rápido a cada vecino pasando por el nodo actual?
     for (const arista of grafo.vecinos(actual, filtro)) {
@@ -58,7 +75,7 @@ export function dijkstra(grafo, origen, destino, filtro) {
     }
   }
 
-  // El heap se vació sin llegar al destino: no están conectados con este filtro.
+  // El heap se vació sin llegar a una meta: no están conectados con este filtro.
   return null;
 }
 

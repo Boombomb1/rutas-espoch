@@ -30,7 +30,7 @@ No funciona abriendo `index.html` con doble clic, porque el navegador bloquea lo
 | `js/buscador.js` | Buscador de lugares por nombre o alias |
 | `js/mapa.js` | Dibujo con Leaflet |
 | `js/app.js` | Interfaz |
-| `data/campus.json` | 22 lugares, 8 cruces y los caminos entre ellos |
+| `data/campus.json` | 28 lugares, 8 cruces y los caminos entre ellos |
 
 El botón de nodos conectados, arriba a la derecha, muestra el grafo sobre el mapa. Los caminos
 punteados son los que se evitan con la ruta accesible.
