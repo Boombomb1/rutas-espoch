@@ -215,6 +215,7 @@ function mostrarRuta(ruta, filtro, animar) {
     ${htmlNotaBar()}
     ${htmlNotaUbicacion()}
     ${htmlNotaPuerta(ruta, filtro)}
+    ${htmlNotaCamino(ruta)}
   `;
   conectarBotonCambiar();
   $("compartir").addEventListener("click", () => compartirRuta(ruta, filtro));
@@ -263,6 +264,12 @@ function htmlNotaPuerta(ruta, { medio, accesible }) {
     .filter(Boolean)
     .map((texto) => `<p class="resumen__nota">${texto}</p>`)
     .join("");
+}
+
+/** Avisos de los caminos por los que pasa la ruta, por ejemplo el tipo de suelo de un atajo. */
+function htmlNotaCamino(ruta) {
+  const notas = new Set(ruta.aristas.map((arista) => arista.nota).filter(Boolean));
+  return [...notas].map((texto) => `<p class="resumen__nota">${texto}</p>`).join("");
 }
 
 /** Mensaje cuando los puntos no están conectados con las opciones elegidas. */

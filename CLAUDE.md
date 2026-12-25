@@ -16,8 +16,8 @@ Pendiente:
 - Servicios: ya están los bares. Siguen copiadoras (el grupo ubica 3), cajeros (3, uno es Banco del
   Barrio) y baños. Los baños que nadie confirme llevan la etiqueta "Ubicación por confirmar".
 - Bar de Ciencias: estaba en reconstrucción y sin servicio. Agregarlo cuando reabra.
-- Atajos por pasto o tierra: ya está el de Puerta posterior a La Abejita (649 m en vez de 926; falta
-  saber el tipo de suelo y si se pasa con lluvia). El grupo va a mandar más capturas del mapa con las rayas y el tipo de
+- Atajos por pasto o tierra: ya está el de Puerta posterior a La Abejita (649 m en vez de 926; a pie
+  y en bici; tierra, pasto y ripio; se pasa con lluvia). El grupo va a mandar más capturas del mapa con las rayas y el tipo de
   suelo. Se agregan como aristas (ver "Cómo agregar un atajo").
 - Confirmar en el campus: si siempre hay guardias que ayuden en la Puerta del Barrio Chino, si la
   Puerta posterior sirve para silla de ruedas (OpenStreetMap marca un portón como no apto) y qué
@@ -125,6 +125,7 @@ Nodos:
 
 Aristas:
 - `trazo`: puntos `[lat, lng]` por donde pasa el camino, del origen al destino.
+- `nota` (opcional): aviso del camino que sale en la ruta, como el tipo de suelo.
 - No dirigidas, salvo que tengan `"dirigida": true`. Hoy ninguna lo usa: no se consideran las
   calles de un solo sentido.
 
