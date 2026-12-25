@@ -5,7 +5,7 @@ import { Grafo } from "./grafo.js";
 import { dijkstra, dijkstraMasCercano } from "./dijkstra.js";
 import {
   crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, dibujarUbicacion, encuadrarCampus,
-  mostrarBares, resaltarExtremos, icono,
+  resaltarExtremos, icono,
 } from "./mapa.js";
 import { obtenerUbicacion, nodoMasCercano } from "./ubicacion.js";
 import { crearBuscador } from "./buscador.js";
@@ -132,13 +132,9 @@ function idDestino() {
   return campoDestino.value === BAR_CERCANO ? barEncontrado : campoDestino.value;
 }
 
-/** Actualiza los marcadores: qué bares se ven y cuáles son el origen y el destino. */
+/** Resalta en el mapa el origen y el destino actuales. */
 function marcarPuntos() {
-  const origen = idOrigen();
-  const destino = idDestino();
-  const todos = campoDestino.value === BAR_CERCANO;
-  mostrarBares(mapa, marcadores, grafo.nodos, (id) => todos || id === origen || id === destino);
-  resaltarExtremos(marcadores, origen, destino);
+  resaltarExtremos(marcadores, idOrigen(), idDestino());
 }
 
 /** Opciones elegidas, en el formato que esperan Grafo y Dijkstra. */

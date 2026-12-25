@@ -48,13 +48,16 @@ export const ICONO_TIPO = {
   salud: "salud",
 };
 
+/** Altura de un marcador sin resaltar: los bares quedan debajo de los demás lugares. */
+const nivelNormal = (tipo) => (tipo === "bar" ? -1000 : 0);
+
 export function icono(nombre) {
   return `<svg class="icono" aria-hidden="true"><use href="icons/iconos.svg#${nombre}"></use></svg>`;
 }
 
 /**
- * Crea un marcador por cada lugar. Los cruces no se dibujan: solo conectan caminos.
- * Los bares se crean pero no se muestran todavía, para no llenar el mapa (ver mostrarBares).
+ * Dibuja un marcador por cada lugar. Los cruces no se dibujan: solo conectan caminos.
+ * Los bares van debajo de los demás y, de lejos, más pequeños (ver .marcador--bar en estilos.css).
  * crearContenido(nodo) devuelve el elemento que se muestra al tocar el marcador.
  * Devuelve un Map id -> marcador para poder resaltarlos después.
  */
@@ -65,15 +68,16 @@ export function dibujarNodos(mapa, nodos, crearContenido) {
     const marcador = L.marker([nodo.lat, nodo.lng], {
       title: nodo.nombre,
       alt: nodo.nombre,
+      zIndexOffset: nivelNormal(nodo.tipo),
       icon: L.divIcon({
-        className: "marcador",
+        className: `marcador marcador--${nodo.tipo}`,
         html: `<span class="marcador__punto">${icono(ICONO_TIPO[nodo.tipo])}</span>`,
         iconSize: [44, 44],
       }),
     })
       .bindPopup(() => crearContenido(nodo), { closeButton: false, minWidth: 210, offset: [0, -8] })
-      .bindTooltip(nodo.corto, { permanent: true, direction: "bottom", offset: [0, 12], className: "etiqueta" });
-    if (nodo.tipo !== "bar") marcador.addTo(mapa);
+      .bindTooltip(nodo.corto, { permanent: true, direction: "bottom", offset: [0, 12], className: "etiqueta" })
+      .addTo(mapa);
     marcadores.set(nodo.id, marcador);
   }
 
@@ -102,26 +106,14 @@ export function crearCapaGrafo({ nodos, aristas }) {
   return capa;
 }
 
-/**
- * Muestra en el mapa solo los bares que hacen falta: todos si se busca el más cercano,
- * o únicamente el que se eligió como origen o destino.
- */
-export function mostrarBares(mapa, marcadores, nodos, seVe) {
-  for (const [id, marcador] of marcadores) {
-    if (nodos.get(id).tipo !== "bar") continue;
-    if (seVe(id)) marcador.addTo(mapa);
-    else marcador.remove();
-  }
-}
-
 /** Resalta en el mapa el origen y el destino elegidos. */
 export function resaltarExtremos(marcadores, origen, destino) {
   for (const [id, marcador] of marcadores) {
     const elemento = marcador.getElement();
-    if (!elemento) continue; // un bar que ahora no se muestra
     elemento.classList.toggle("marcador--origen", id === origen);
     elemento.classList.toggle("marcador--destino", id === destino);
-    marcador.setZIndexOffset(id === origen || id === destino ? 1000 : 0);
+    const esBar = elemento.classList.contains("marcador--bar");
+    marcador.setZIndexOffset(id === origen || id === destino ? 1000 : nivelNormal(esBar ? "bar" : ""));
   }
 }
 

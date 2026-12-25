@@ -258,6 +258,11 @@ body {
   margin-top: 12px;
 }
 
+/* De lejos, los bares se achican para no tapar a la facultad que tienen al lado */
+.mapa:not(.mapa--cerca) .marcador--bar:not(.marcador--origen, .marcador--destino) .marcador__punto {
+  transform: scale(0.7);
+}
+
 .marcador--origen .marcador__punto {
   background: var(--azul);
   transform: scale(1.25);

@@ -162,7 +162,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - Al compartir una ruta que sale del GPS se manda el nodo más cercano, nunca la ubicación exacta.
 - "Bar o cafetería más cercano" es una opción de "Hasta": un solo Dijkstra que se detiene en el
   primer bar que sale del MinHeap (`dijkstraMasCercano`). Cuenta también el Comedor.
-- Los bares solo se dibujan al buscar el más cercano o al elegir uno, para no llenar el mapa.
+- Los bares se ven siempre en el mapa; de lejos salen más pequeños y debajo de los demás lugares.
 - Sin filas, horarios ni precios: el grupo decidió que no hacen falta.
 - Logo: grafo de seis nodos en forma de panal con una abejita en el centro, por Software.
 - El service worker pide siempre la versión nueva (`cache: "no-cache"`), porque GitHub Pages hace
