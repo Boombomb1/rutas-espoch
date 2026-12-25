@@ -7,7 +7,7 @@ Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
 GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
 
-Ya tiene: 28 lugares (6 son bares) y 9 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
+Ya tiene: 28 lugares (6 son bares) y 11 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
 buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo y uso sin internet.
 
 Pendiente:
@@ -126,6 +126,7 @@ Nodos:
 Aristas:
 - `trazo`: puntos `[lat, lng]` por donde pasa el camino, del origen al destino.
 - `nota` (opcional): aviso del camino que sale en la ruta, como el tipo de suelo.
+- `lento` (opcional): cuántas veces más se tarda en bici o vehículo; 1.2 en tierra y ripio (supuesto).
 - No dirigidas, salvo que tengan `"dirigida": true`. Hoy ninguna lo usa: no se consideran las
   calles de un solo sentido.
 
@@ -153,6 +154,8 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - **Comedor**: el Comedor Politécnico (lo ubicó Claude; nadie lo ha corregido).
 - **Bares**: Salud Pública, FIE (Telecomunicaciones), Mecánica, FADE, Pecuarias y Recursos Naturales.
   No existen o no van: FSP Bar, APPOCH, ESPOCH-comedor y Esquina del Sabor (salen en OpenStreetMap).
+- **Longitudinal 3**: después del asfalto sigue de ripio, sin veredas, hasta la calle de Recursos Naturales.
+  Pasan autos, bicis y peatones. Casi nunca es la mejor ruta: la Longitudinal 2 va paralela y es más corta.
 - **Puertas**: los autos entran por todas menos por la del Barrio Chino, que es solo para personas
   y tiene una gradita. El auto llega hasta ella sin cruzarla, y la ruta accesible la permite con un
   aviso de pedir ayuda al guardia.

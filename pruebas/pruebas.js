@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Grafo } from "../js/grafo.js";
 import { MinHeap } from "../js/minheap.js";
-import { dijkstra, dijkstraMasCercano, VELOCIDADES } from "../js/dijkstra.js";
+import { dijkstra, dijkstraMasCercano, pesoArista, VELOCIDADES } from "../js/dijkstra.js";
 
 const campus = JSON.parse(readFileSync(new URL("../data/campus.json", import.meta.url), "utf8"));
 
@@ -106,6 +106,15 @@ prueba("Atajo Puerta posterior - La Abejita: a pie y en bici, nunca en la ruta a
   assert.ok(distancia({ medio: "pie" }) < distancia({ medio: "pie", accesible: true }) - 200);
 });
 
+prueba("Longitudinal 3 (ripio): sirve en los tres medios, pero no en la ruta accesible", () => {
+  const grafo = Grafo.desdeJSON(campus);
+  const ripio = grafo.adyacencia.get("CRUCE_L3_SUR").find((a) => a.destino === "CRUCE_L3_NORTE");
+  assert.deepEqual(ripio.medios, ["pie", "bici", "vehiculo"]);
+  assert.equal(ripio.accesible, false);
+  assert.ok(pesoArista(ripio, "vehiculo") > ripio.distancia / VELOCIDADES.vehiculo);
+  assert.ok(dijkstra(grafo, "BAR_FIE", "BAR_REC_NATURALES", { medio: "vehiculo" }).nodos.includes("CRUCE_L3_NORTE"));
+});
+
 prueba("En vehículo se puede llegar a todos los lugares", () => {
   const alcanzables = Grafo.desdeJSON(campus).alcanzables("PUERTA_PRINCIPAL", { medio: "vehiculo" });
   for (const nodo of campus.nodos) assert.ok(alcanzables.has(nodo.id), nodo.id);
@@ -122,6 +131,11 @@ prueba("El bar más cercano es el de menor tiempo entre todos los bares", () => 
         // Comprobación por fuerza bruta: una ruta a cada bar y quedarse con la menor.
         const menor = Math.min(...metas.map((m) => dijkstra(grafo, id, m.id, { medio, accesible })?.tiempo ?? Infinity));
         const ruta = dijkstraMasCercano(grafo, id, esMeta, { medio, accesible });
+        if (menor === Infinity) {
+          // Solo pasa en un cruce rodeado de ripio con la ruta accesible: no se elige como origen.
+          assert.ok(ruta === null && accesible && grafo.nodos.get(id).tipo === "cruce", id);
+          continue;
+        }
         assert.ok(Math.abs(ruta.tiempo - menor) < 1e-9, id);
         assert.ok(esMeta(grafo.nodos.get(ruta.nodos.at(-1))));
       }
@@ -139,7 +153,7 @@ prueba("Campus: Dijkstra coincide con Floyd-Warshall en todos los pares", () => 
       const d = new Map(ids.map((i) => [i, new Map(ids.map((j) => [j, i === j ? 0 : Infinity]))]));
       for (const i of ids)
         for (const a of grafo.vecinos(i, { medio, accesible }))
-          d.get(i).set(a.destino, Math.min(d.get(i).get(a.destino), a.distancia));
+          d.get(i).set(a.destino, Math.min(d.get(i).get(a.destino), pesoArista(a, medio)));
       for (const k of ids) for (const i of ids) for (const j of ids)
         d.get(i).set(j, Math.min(d.get(i).get(j), d.get(i).get(k) + d.get(k).get(j)));
 
@@ -147,7 +161,8 @@ prueba("Campus: Dijkstra coincide con Floyd-Warshall en todos los pares", () => 
         const alcanzables = grafo.alcanzables(i, { medio, accesible });
         for (const j of ids) {
           const ruta = dijkstra(grafo, i, j, { medio, accesible });
-          assert.equal(ruta ? ruta.distancia : Infinity, d.get(i).get(j), `${i} -> ${j} (${medio})`);
+          const esperado = d.get(i).get(j); // en segundos
+          assert.ok(ruta ? Math.abs(ruta.tiempo - esperado) < 1e-6 : esperado === Infinity, `${i} -> ${j} (${medio})`);
           assert.equal(ruta !== null, alcanzables.has(j));
         }
       }

@@ -1,7 +1,8 @@
 /*
  * Algoritmo de Dijkstra: el camino de menor costo entre dos nodos.
  *
- * Peso de una arista = distancia / velocidad del medio = segundos que toma recorrerla.
+ * Peso de una arista = distancia / velocidad del medio = segundos que toma recorrerla
+ * (un poco más si es de tierra o ripio: ver pesoArista).
  *
  * Idea: siempre se procesa el nodo pendiente con menor tiempo acumulado. Como no hay pesos
  * negativos, cuando un nodo sale del MinHeap su tiempo ya es definitivo (algoritmo voraz).
@@ -16,8 +17,13 @@ export const VELOCIDADES = {
   vehiculo: 5.6, // 20 km/h
 };
 
+/**
+ * Segundos que toma recorrer una arista. Si el camino es de tierra o ripio tiene "lento": 1.2,
+ * es decir, en bici o en vehículo se tarda un 20 % más (valor supuesto). A pie casi no cambia.
+ */
 export function pesoArista(arista, medio) {
-  return arista.distancia / VELOCIDADES[medio];
+  const lento = medio === "pie" ? 1 : (arista.lento ?? 1);
+  return (arista.distancia / VELOCIDADES[medio]) * lento;
 }
 
 /**
