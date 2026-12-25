@@ -2,7 +2,7 @@
 
 Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 
-## Estado (24 de diciembre de 2026)
+## Estado (25 de diciembre de 2026)
 
 La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
 GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
@@ -13,8 +13,12 @@ buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo 
 Pendiente:
 - Probar en celulares reales (Android y iPhone): instalar, compartir, modo avión.
 - Probar el GPS dentro del campus. Está cerrado por festividades; hacerlo cuando reabra.
-- Servicios: ya están los bares. Siguen copiadoras (el grupo ubica 3), cajeros (3, uno es Banco del
-  Barrio) y baños. Los baños que nadie confirme llevan la etiqueta "Ubicación por confirmar".
+- Copiadoras: el grupo decidió no integrarlas por ahora. No agregarlas hasta que lo pidan. (Ubican 3;
+  OpenStreetMap marca "Copiadora 1" y "Copiadora 2" junto a la FADE.)
+- Cajeros (3, uno es Banco del Barrio) y baños: hablados, sin fecha; faltan las ubicaciones. Los baños
+  que nadie confirme llevarían la etiqueta "Ubicación por confirmar".
+- Confirmar si al Auditorio se entra por la Longitudinal 1 (así está) o por el parqueadero de atrás, y si
+  la unión de la Longitudinal 3 entre el asfalto y el ripio (36 m) está libre.
 - Bar de Ciencias: estaba en reconstrucción y sin servicio. Agregarlo cuando reabra.
 - Atajos por pasto o tierra: ya está el de Puerta posterior a La Abejita (649 m en vez de 926; a pie
   y en bici; tierra, pasto y ripio; se pasa con lluvia). El grupo va a mandar más capturas del mapa con las rayas y el tipo de
@@ -155,7 +159,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - **Bares**: Salud Pública, FIE (Telecomunicaciones), Mecánica, FADE, Pecuarias y Recursos Naturales.
   No existen o no van: FSP Bar, APPOCH, ESPOCH-comedor y Esquina del Sabor (salen en OpenStreetMap).
 - **Coliseo**: junto a la piscina y el gimnasio, al oeste de las canchas. A pie se sube recto al Edificio Central y a
-  Bienestar por una cuesta de césped (también hay gradas); en bici y vehículo se va por la calle.
+  Bienestar por una cuesta de césped (también hay gradas), entre las canchas sintéticas y el gimnasio (confirmado); en bici y vehículo se va por la calle.
 - **Parqueaderos**: a pie se cruzan todos en línea recta. Hay aristas solo donde eso ahorra camino.
 - **Auditorio Principal**: Dr. Romeo Rodríguez, junto a la Puerta principal.
 - **Longitudinal 3**: después del asfalto sigue de ripio, sin veredas, hasta la calle de Recursos Naturales.
@@ -176,7 +180,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - Animación al pedir una ruta (`js/animacion.js`, cerca de 1 s): una onda con los tiempos y el orden
   reales de Dijkstra y luego el trazado. No es una espera falsa: el resultado sale de inmediato en el
   panel. Se salta al tocar; no sale al cambiar de medio ni con "reducir movimiento".
-- Por hacer después: botón para esconder grupos de íconos (junto con las copiadoras).
+- Por hacer después: botón para esconder grupos de íconos (Facultades, Bares, Servicios, Puertas y paradas).
 - El mapa se recorta al campus: `limite` en `campus.json` es el contorno de OpenStreetMap. Lo de afuera
   va casi tapado y, si se arrastra el mapa fuera del campus, regresa (`recortarAlCampus` en `mapa.js`).
 - Sin filas, horarios ni precios: el grupo decidió que no hacen falta.
