@@ -78,6 +78,18 @@ prueba("campus.json: 28 lugares y aristas con datos completos", () => {
   }
 });
 
+prueba("El contorno del campus encierra a todos los lugares, menos los que están en el borde", () => {
+  const dentro = ({ lat, lng }) => {
+    let resultado = false; // regla par-impar: cuántos lados cruza una línea hacia el este
+    campus.limite.forEach(([lat1, lng1], i) => {
+      const [lat2, lng2] = campus.limite.at(i - 1);
+      if (lat1 > lat !== lat2 > lat && lng < ((lng2 - lng1) * (lat - lat1)) / (lat2 - lat1) + lng1) resultado = !resultado;
+    });
+    return resultado;
+  };
+  assert.deepEqual(campus.nodos.filter((n) => !dentro(n)).map((n) => n.id), ["PARADA_PRINCIPAL", "PUERTA_MEDIO"]);
+});
+
 prueba("Puerta del Barrio Chino: se llega en auto y también con ruta accesible", () => {
   const grafo = Grafo.desdeJSON(campus);
   assert.ok(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie" }));

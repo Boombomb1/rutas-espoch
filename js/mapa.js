@@ -5,7 +5,7 @@
 const L = window.L;
 
 const CENTRO_ESPOCH = [-1.6568, -78.6775];
-const LIMITES = [[-1.72, -78.74], [-1.6, -78.62]];
+const TODO_EL_MUNDO = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
 
 /** Crea el mapa centrado en la ESPOCH con las imágenes de OpenStreetMap. */
 export function crearMapa(idElemento) {
@@ -14,7 +14,6 @@ export function crearMapa(idElemento) {
     zoom: 16,
     minZoom: 14,
     zoomSnap: 0.5, // niveles intermedios: el campus se ajusta mejor a pantallas pequeñas
-    maxBounds: LIMITES,
     zoomControl: false,
     attributionControl: false,
   });
@@ -33,6 +32,38 @@ export function crearMapa(idElemento) {
     L.control.zoom({ position: "topright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(mapa);
   }
   return mapa;
+}
+
+/**
+ * Recorta el mapa al campus:
+ * - tapa lo de afuera con un polígono del tamaño del mundo que tiene un hueco con la forma del campus;
+ * - si la persona arrastra el mapa fuera del campus, lo regresa.
+ * limite: contorno del campus. obtenerMargen(): espacio que ocupa el panel en este momento.
+ */
+export function recortarAlCampus(mapa, limite, obtenerMargen) {
+  // Capa propia: encima de las imágenes del mapa y debajo de las rutas y los marcadores.
+  const panel = mapa.createPane("afuera");
+  panel.style.zIndex = 250;
+  panel.style.pointerEvents = "none";
+  // padding 1: se dibuja también una pantalla a cada lado, para que al arrastrar no aparezcan huecos.
+  const opciones = { pane: "afuera", renderer: L.svg({ pane: "afuera", padding: 1 }), interactive: false };
+  L.polygon([TODO_EL_MUNDO, limite], { ...opciones, className: "afuera", stroke: false, fillOpacity: 1 }).addTo(mapa);
+  L.polygon(limite, { ...opciones, className: "borde-campus", fill: false, weight: 2 }).addTo(mapa);
+
+  // No se usa maxBounds de Leaflet porque no sabe que el panel tapa una parte del mapa.
+  const limites = L.latLngBounds(limite);
+  mapa.on("moveend", () => {
+    const { izquierda, derecha, abajo } = obtenerMargen();
+    const { x: ancho, y: alto } = mapa.getSize();
+    const centroVisible = L.point((izquierda + ancho - derecha) / 2, (alto - abajo) / 2);
+    const { lat, lng } = mapa.containerPointToLatLng(centroVisible);
+    const dentro = L.latLng(
+      Math.min(Math.max(lat, limites.getSouth()), limites.getNorth()),
+      Math.min(Math.max(lng, limites.getWest()), limites.getEast()),
+    );
+    const falta = mapa.latLngToContainerPoint(dentro).subtract(centroVisible).round();
+    if (Math.abs(falta.x) > 1 || Math.abs(falta.y) > 1) mapa.panBy(falta);
+  });
 }
 
 /** Ícono (del archivo icons/iconos.svg) que le toca a cada tipo de lugar. */
@@ -157,6 +188,8 @@ export function encuadrarCampus(mapa, marcadores, margen) {
     paddingBottomRight: [margen.derecha, margen.abajo + 16],
     animate: false,
   });
+  // Solo se puede alejar un poco más que esto: lo que sigue ya no es el campus.
+  mapa.setMinZoom(mapa.getZoom() - 0.5);
 }
 
 /** Punto azul con la posición del usuario y un círculo con la precisión del GPS. */

@@ -135,6 +135,16 @@ body {
   filter: var(--filtro-mapa);
 }
 
+/* Lo que queda fuera del campus: casi tapado, solo se adivinan las calles vecinas */
+.afuera {
+  fill: var(--papel-2);
+  opacity: 0.85;
+}
+
+.borde-campus {
+  stroke: var(--borde);
+}
+
 /* Líneas y puntos que dibuja mapa.js */
 .linea-borde {
   stroke: var(--papel);

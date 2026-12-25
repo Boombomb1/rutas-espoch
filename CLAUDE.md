@@ -168,6 +168,8 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
   reales de Dijkstra y luego el trazado. No es una espera falsa: el resultado sale de inmediato en el
   panel. Se salta al tocar; no sale al cambiar de medio ni con "reducir movimiento".
 - Por hacer después: botón para esconder grupos de íconos (junto con las copiadoras).
+- El mapa se recorta al campus: `limite` en `campus.json` es el contorno de OpenStreetMap. Lo de afuera
+  va casi tapado y, si se arrastra el mapa fuera del campus, regresa (`recortarAlCampus` en `mapa.js`).
 - Sin filas, horarios ni precios: el grupo decidió que no hacen falta.
 - Logo: grafo de seis nodos en forma de panal con una abejita en el centro, por Software.
 - El service worker pide siempre la versión nueva (`cache: "no-cache"`), porque GitHub Pages hace

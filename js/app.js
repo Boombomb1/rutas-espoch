@@ -5,7 +5,7 @@ import { Grafo } from "./grafo.js";
 import { dijkstra, dijkstraMasCercano } from "./dijkstra.js";
 import {
   crearMapa, crearCapaGrafo, dibujarNodos, dibujarRuta, dibujarUbicacion, encuadrarCampus,
-  resaltarExtremos, icono,
+  recortarAlCampus, resaltarExtremos, icono,
 } from "./mapa.js";
 import { animarBusqueda } from "./animacion.js";
 import { obtenerUbicacion, nodoMasCercano } from "./ubicacion.js";
@@ -56,6 +56,7 @@ async function iniciar() {
     prepararBotonGrafo(campus);
     prepararEventos();
     encuadrarCampus(mapa, marcadores, margenDelPanel());
+    recortarAlCampus(mapa, campus.limite, margenDelPanel);
     abrirRutaCompartida();
   } catch (error) {
     console.error(error);
@@ -414,7 +415,9 @@ function prepararPanel() {
     boton.setPointerCapture(evento.pointerId);
   });
   boton.addEventListener("pointerup", (evento) => {
+    if (inicioY === null) return; // se arrastraba el mapa y se soltó encima de la barra
     const recorrido = evento.clientY - inicioY;
+    inicioY = null;
     if (panelAlCostado() || Math.abs(recorrido) < 20) return;
     deslizo = true;
     plegarPanel(recorrido > 0);
