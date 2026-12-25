@@ -36,7 +36,8 @@
     {"id":"BAR_MECANICA","nombre":"Bar de Mecánica","corto":"Bar Mecánica","lat":-1.65829,"lng":-78.67638,"tipo":"bar","alias":"cafeteria comida almuerzo fm"},
     {"id":"BAR_FADE","nombre":"Bar de la FADE","corto":"Bar FADE","lat":-1.6603,"lng":-78.67609,"tipo":"bar","alias":"cafeteria comida almuerzo administracion empresas"},
     {"id":"BAR_PECUARIAS","nombre":"Bar de Ciencias Pecuarias","corto":"Bar Pecuarias","lat":-1.65472,"lng":-78.6814,"tipo":"bar","alias":"cafeteria comida almuerzo fcp"},
-    {"id":"BAR_REC_NATURALES","nombre":"Bar de Recursos Naturales","corto":"Bar Rec. Nat.","lat":-1.65194,"lng":-78.6825,"tipo":"bar","alias":"cafeteria comida almuerzo frn"}
+    {"id":"BAR_REC_NATURALES","nombre":"Bar de Recursos Naturales","corto":"Bar Rec. Nat.","lat":-1.65194,"lng":-78.6825,"tipo":"bar","alias":"cafeteria comida almuerzo frn"},
+    {"id":"CRUCE_ATAJO","nombre":"Longitudinal 2, frente a Ciencias","corto":"Cruce","lat":-1.65564,"lng":-78.67805,"tipo":"cruce"}
   ],
   "aristas": [
     {"origen":"PUERTA_PRINCIPAL","destino":"CRUCE_TRANSVERSAL","distancia":48,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.66106,-78.67734],[-1.66104,-78.677312],[-1.660678,-78.677364],[-1.6607,-78.67738]]},
@@ -149,6 +150,12 @@
     {"origen":"BAR_REC_NATURALES","destino":"REC_NATURALES","distancia":162,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65194,-78.6825],[-1.651894,-78.682582],[-1.652333,-78.682997],[-1.652096,-78.683286],[-1.6518,-78.68304]]},
     {"origen":"BAR_REC_NATURALES","destino":"PECUARIAS","distancia":485,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65194,-78.6825],[-1.651894,-78.682582],[-1.653013,-78.683604],[-1.654633,-78.681865],[-1.65437,-78.6816]]},
     {"origen":"BAR_REC_NATURALES","destino":"CRUCE_CIENCIAS","distancia":608,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65194,-78.6825],[-1.651894,-78.682582],[-1.651748,-78.682444],[-1.654462,-78.679459],[-1.655165,-78.678651],[-1.65516,-78.67858]]},
-    {"origen":"BAR_REC_NATURALES","destino":"CRUCE_AGRONOMIA","distancia":634,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65194,-78.6825],[-1.651894,-78.682582],[-1.653013,-78.683604],[-1.654854,-78.681624],[-1.655762,-78.680609],[-1.65573,-78.68061]]}
+    {"origen":"BAR_REC_NATURALES","destino":"CRUCE_AGRONOMIA","distancia":634,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65194,-78.6825],[-1.651894,-78.682582],[-1.653013,-78.683604],[-1.654854,-78.681624],[-1.655762,-78.680609],[-1.65573,-78.68061]]},
+    {"origen":"PUERTA_POSTERIOR","destino":"CRUCE_ATAJO","distancia":496,"medios":["pie"],"accesible":false,"atajo":true,"trazo":[[-1.65393,-78.67409],[-1.654035,-78.674278],[-1.654315,-78.674749],[-1.654558,-78.675128],[-1.654725,-78.675469],[-1.654785,-78.675947],[-1.654762,-78.676493],[-1.654861,-78.676872],[-1.655005,-78.677214],[-1.655195,-78.677517],[-1.655415,-78.677691],[-1.655596,-78.677858],[-1.65564,-78.67805]]},
+    {"origen":"CRUCE_ATAJO","destino":"ABEJITA","distancia":153,"medios":["pie"],"accesible":false,"atajo":true,"trazo":[[-1.65564,-78.67805],[-1.655733,-78.678275],[-1.655862,-78.67848],[-1.656074,-78.678693],[-1.656195,-78.678882],[-1.656203,-78.679079],[-1.65603,-78.67908]]},
+    {"origen":"CRUCE_ATAJO","destino":"CIENCIAS","distancia":83,"medios":["pie"],"accesible":false,"atajo":true,"trazo":[[-1.65564,-78.67805],[-1.655733,-78.678275],[-1.655862,-78.67848],[-1.65579,-78.67873]]},
+    {"origen":"CRUCE_ATAJO","destino":"CRUCE_CIENCIAS","distancia":79,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65564,-78.67805],[-1.655165,-78.678651],[-1.65516,-78.67858]]},
+    {"origen":"CRUCE_ATAJO","destino":"DTIC","distancia":159,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65564,-78.67805],[-1.656402,-78.677179],[-1.65619,-78.67703]]},
+    {"origen":"CRUCE_ATAJO","destino":"CRUCE_PARQUE_NORTE","distancia":157,"medios":["pie","bici","vehiculo"],"accesible":true,"atajo":false,"trazo":[[-1.65564,-78.67805],[-1.656021,-78.677609],[-1.656075,-78.677652],[-1.656286,-78.677416],[-1.65662,-78.6777]]}
   ]
 }

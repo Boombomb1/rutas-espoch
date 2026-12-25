@@ -7,7 +7,7 @@ Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
 GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
 
-Ya tiene: 28 lugares (6 son bares) y 8 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
+Ya tiene: 28 lugares (6 son bares) y 9 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
 buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo y uso sin internet.
 
 Pendiente:
@@ -16,7 +16,8 @@ Pendiente:
 - Servicios: ya están los bares. Siguen copiadoras (el grupo ubica 3), cajeros (3, uno es Banco del
   Barrio) y baños. Los baños que nadie confirme llevan la etiqueta "Ubicación por confirmar".
 - Bar de Ciencias: estaba en reconstrucción y sin servicio. Agregarlo cuando reabra.
-- Atajos por pasto o tierra: el grupo va a mandar capturas del mapa con las rayas y el tipo de
+- Atajos por pasto o tierra: ya está el de Puerta posterior a La Abejita (649 m en vez de 926; falta
+  saber el tipo de suelo y si se pasa con lluvia). El grupo va a mandar más capturas del mapa con las rayas y el tipo de
   suelo. Se agregan como aristas (ver "Cómo agregar un atajo").
 - Confirmar en el campus: si siempre hay guardias que ayuden en la Puerta del Barrio Chino, si la
   Puerta posterior sirve para silla de ruedas (OpenStreetMap marca un portón como no apto) y qué
@@ -188,7 +189,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [x] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
 - [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (ya está publicada; falta probar en celulares reales)
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
-- [ ] 10. Completar el campus real (28 lugares listos; faltan los atajos)
+- [ ] 10. Completar el campus real (28 lugares listos; falta el resto de atajos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
 
 ## Reglas para Claude Code

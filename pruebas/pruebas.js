@@ -97,6 +97,14 @@ prueba("Puerta del Barrio Chino: se llega en auto y también con ruta accesible"
   assert.ok(dijkstra(grafo, "PUERTA_BARRIO", "FIE", { medio: "pie", accesible: true }));
 });
 
+prueba("Atajo Puerta posterior - La Abejita: solo a pie y nunca en la ruta accesible", () => {
+  const grafo = Grafo.desdeJSON(campus);
+  const pasa = (filtro) => dijkstra(grafo, "PUERTA_POSTERIOR", "ABEJITA", filtro).nodos.includes("CRUCE_ATAJO");
+  assert.ok(pasa({ medio: "pie" }));
+  const distancia = (filtro) => dijkstra(grafo, "PUERTA_POSTERIOR", "ABEJITA", filtro).distancia;
+  assert.ok(distancia({ medio: "pie" }) < distancia({ medio: "pie", accesible: true }) - 200);
+});
+
 prueba("En vehículo se puede llegar a todos los lugares", () => {
   const alcanzables = Grafo.desdeJSON(campus).alcanzables("PUERTA_PRINCIPAL", { medio: "vehiculo" });
   for (const nodo of campus.nodos) assert.ok(alcanzables.has(nodo.id), nodo.id);
