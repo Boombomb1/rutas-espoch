@@ -31,7 +31,7 @@ No funciona abriendo `index.html` con doble clic, porque el navegador bloquea lo
 | `js/animacion.js` | Muestra en el mapa el orden en que Dijkstra revisó los puntos |
 | `js/mapa.js` | Dibujo con Leaflet |
 | `js/app.js` | Interfaz |
-| `data/campus.json` | 29 lugares, 11 cruces y los caminos entre ellos |
+| `data/campus.json` | 30 lugares, 11 cruces y los caminos entre ellos |
 
 El botón de nodos conectados, arriba a la derecha, muestra el grafo sobre el mapa. Los caminos
 punteados son los que se evitan con la ruta accesible.

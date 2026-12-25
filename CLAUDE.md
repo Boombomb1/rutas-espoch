@@ -7,7 +7,7 @@ Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
 GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
 
-Ya tiene: 29 lugares (6 son bares) y 11 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
+Ya tiene: 30 lugares (6 son bares) y 11 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
 buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo y uso sin internet.
 
 Pendiente:
@@ -154,7 +154,10 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - **Comedor**: el Comedor Politécnico (lo ubicó Claude; nadie lo ha corregido).
 - **Bares**: Salud Pública, FIE (Telecomunicaciones), Mecánica, FADE, Pecuarias y Recursos Naturales.
   No existen o no van: FSP Bar, APPOCH, ESPOCH-comedor y Esquina del Sabor (salen en OpenStreetMap).
-- **Coliseo**: junto a la piscina y el gimnasio, al oeste de las canchas.
+- **Coliseo**: junto a la piscina y el gimnasio, al oeste de las canchas. A pie se sube recto al Edificio Central y a
+  Bienestar por una cuesta de césped (también hay gradas); en bici y vehículo se va por la calle.
+- **Parqueaderos**: a pie se cruzan todos en línea recta. Hay aristas solo donde eso ahorra camino.
+- **Auditorio Principal**: Dr. Romeo Rodríguez, junto a la Puerta principal.
 - **Longitudinal 3**: después del asfalto sigue de ripio, sin veredas, hasta la calle de Recursos Naturales.
   Pasan autos, bicis y peatones. Casi nunca es la mejor ruta: la Longitudinal 2 va paralela y es más corta.
 - **Puertas**: los autos entran por todas menos por la del Barrio Chino, que es solo para personas
@@ -194,7 +197,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [x] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
 - [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (ya está publicada; falta probar en celulares reales)
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
-- [ ] 10. Completar el campus real (29 lugares listos; falta el resto de atajos)
+- [ ] 10. Completar el campus real (30 lugares listos; falta el resto de atajos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
 
 ## Reglas para Claude Code

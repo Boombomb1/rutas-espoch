@@ -69,8 +69,8 @@ prueba("BFS encuentra solo los nodos alcanzables", () => {
   assert.deepEqual([...pequenio.alcanzables("A", { medio: "vehiculo" })], ["A", "C"]);
 });
 
-prueba("campus.json: 29 lugares y aristas con datos completos", () => {
-  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 29);
+prueba("campus.json: 30 lugares y aristas con datos completos", () => {
+  assert.equal(campus.nodos.filter((n) => n.tipo !== "cruce").length, 30);
   for (const a of campus.aristas) {
     assert.ok(a.distancia > 0 && a.medios.length && a.trazo.length >= 2);
     assert.equal(typeof a.accesible, "boolean");
@@ -113,6 +113,15 @@ prueba("Longitudinal 3 (ripio): sirve en los tres medios, pero no en la ruta acc
   assert.equal(ripio.accesible, false);
   assert.ok(pesoArista(ripio, "vehiculo") > ripio.distancia / VELOCIDADES.vehiculo);
   assert.ok(dijkstra(grafo, "BAR_FIE", "BAR_REC_NATURALES", { medio: "vehiculo" }).nodos.includes("CRUCE_L3_NORTE"));
+});
+
+prueba("La subida del Coliseo es solo a pie", () => {
+  const grafo = Grafo.desdeJSON(campus);
+  const distancia = (filtro) => dijkstra(grafo, "COLISEO", "ADMIN", filtro).distancia;
+  assert.ok(distancia({ medio: "pie" }) < 200);
+  for (const filtro of [{ medio: "bici" }, { medio: "vehiculo" }, { medio: "pie", accesible: true }]) {
+    assert.ok(distancia(filtro) > 600);
+  }
 });
 
 prueba("En vehículo se puede llegar a todos los lugares", () => {
