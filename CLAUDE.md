@@ -45,6 +45,9 @@ y ya no se le agregan funciones.
   Los datos se cargan en el código o desde un .txt; nada de librerías externas ni JSON.
 - Menú con validaciones (cin.fail / cin.clear / cin.ignore), sin `<limits>`.
 - La web y el C++ deben dar la misma ruta y distancia para el mismo origen, destino y medio.
+- Los datos están en `cpp/Campus.cpp`. Si se cambia `data/campus.json` (por ejemplo, un atajo nuevo), agregar
+  el mismo `agregarCamino(...)` ahí, en el mismo orden, y comparar las rutas.
+- El código y los textos del C++ van sin tildes ni ñ: Dev-C++ 5.11 y la consola los muestran mal.
 
 ## Qué es
 
@@ -111,6 +114,7 @@ proyecto_est/
 │   ├── mapa.js          Leaflet: dibujar nodos, aristas y la ruta
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
+├── cpp/                 proyecto de consola en C++ (parte principal)
 ├── pruebas/pruebas.js   pruebas en consola (node pruebas/pruebas.js)
 ├── .nojekyll            GitHub Pages sirve los archivos tal cual
 ├── vendor/              Leaflet y la letra, guardados en el proyecto
@@ -219,7 +223,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
 - [ ] 10. Completar el campus real (30 lugares listos; falta el resto de atajos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
-- [ ] 12. Proyecto C++ en `cpp/` (parte principal, ver arriba)
+- [x] 12. Proyecto C++ en `cpp/` (parte principal, ver arriba)
 
 ## Reglas para Claude Code
 
