@@ -1,6 +1,6 @@
 // Vertice.h
 // Define el tipo de dato que guardan los vertices (TipoG) y el TDA Vertice
-// Un vertice es un punto del campus: un lugar (FIE, Biblioteca...) o un cruce de caminos
+// Un vertice es un lugar del campus (FIE, Biblioteca, una puerta...)
 #ifndef _VERTICE_H
 #define _VERTICE_H
 
@@ -14,7 +14,7 @@ private:								//privados de la clase: atributos
 	TipoG dato;							//codigo del vertice (ej. "FIE"), no se repite
 	int num;							//numero del vertice = posicion en el vector de vertices
 	std::string nombre;					//nombre completo que ve el usuario
-	std::string tipo;					//facultad, bar, entrada... o "cruce"
+	std::string tipo;					//facultad, biblioteca, entrada...
 
 public:									//publicos: metodos
 	Vertice();							//vertice vacio
@@ -28,7 +28,6 @@ public:									//publicos: metodos
 	std::string getNombre();			//devuelve el nombre
 	std::string getTipo();				//devuelve el tipo
 	bool esIgualDato(TipoG d);			//compara el codigo con el recibido
-	bool esCruce();						//true si solo une caminos (no se elige como origen ni destino)
 };
 
 #endif

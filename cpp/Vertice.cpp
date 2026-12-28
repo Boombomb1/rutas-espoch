@@ -51,7 +51,3 @@ std::string Vertice::getTipo() {		//metodo que devuelve el estado del atributo
 bool Vertice::esIgualDato(TipoG d) {	//compara el codigo del vertice con el recibido
 	return dato == d;
 }
-
-bool Vertice::esCruce() {				//determina si el vertice es un cruce de caminos
-	return tipo == "cruce";
-}

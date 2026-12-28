@@ -10,3 +10,5 @@ cpp/*.o
 cpp/*.exe
 cpp/*.layout
 cpp/Makefile.win
+cpp/nodos.csv
+cpp/aristas.csv

@@ -20,7 +20,7 @@ private:								//privados de la clase: atributos
 	bool vehiculo;						//true si se puede ir en vehiculo
 	bool accesible;						//true si sirve para silla de ruedas
 	bool atajo;							//true si es un atajo
-	double lento;						//veces que se tarda mas en bici o vehiculo (1.2 en tierra o ripio)
+	double lento;						//veces que se tarda mas en bici o vehiculo (1.0 = suelo normal)
 	NodoG* punt;						//permite enlazar este nodo con el siguiente
 
 public:									//publicos: metodos

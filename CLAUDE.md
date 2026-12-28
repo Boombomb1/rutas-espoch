@@ -10,7 +10,7 @@ GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
 Ya tiene: 30 lugares (6 son bares) y 11 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
 buscador, compartir ruta por link, panel plegable, modo oscuro, vista del grafo y uso sin internet.
 
-Pendiente:
+Pendiente (lo de la web queda en pausa: ya no se modifica, ver PARTE PRINCIPAL):
 - Probar en celulares reales (Android y iPhone): instalar, compartir, modo avión.
 - Probar el GPS dentro del campus. Está cerrado por festividades; hacerlo cuando reabra.
 - Copiadoras: el grupo decidió no integrarlas por ahora. No agregarlas hasta que lo pidan. (Ubican 3;
@@ -32,21 +32,36 @@ Pendiente:
 
 ## PARTE PRINCIPAL: proyecto en C++ (.h y .cpp)
 
-Lo que se entrega y se califica es un proyecto de consola en C++ para Dev-C++. La web es un extra
-y ya no se le agregan funciones.
+Lo que se entrega y se califica es un proyecto de consola en C++ para Dev-C++.
+
+**Decisión del grupo (28 de diciembre de 2026):**
+- El C++ usa una versión reducida del campus: 10 vértices y 18 aristas, sin cruces, como pide la guía. Son Puerta
+  Principal, Puerta del Barrio Chino, Puerta Posterior, FIE, La Abejita, Biblioteca, FADE, Salud Pública, CASI y Bienestar.
+- El Comedor no va porque actualmente no está en funcionamiento.
+- La web NO se modifica: se queda como está, con el campus completo. Se presenta como un extra hecho con ayuda de
+  la IA a partir de la misma lógica del grafo en C++.
 
 - Carpeta: `cpp/` dentro de este repo. Proyecto Dev-C++ `cpp/RutasESPOCH.dev` con ISO C++11
   (`CompilerSettings=00000000c0000000000000000`). Debe compilar con g++ 4.9 (TDM-GCC de Dev-C++).
 - Basarse en el código del Ing. (Desktop/ProyRutasListo): Vertice, NodoG, ListaG, GrafoLista.
   Mismo estilo: clases con atributos privados, setters/getters, comentarios al final de cada línea,
   NULL, nombres en español. Separar cada clase en .h (declaración) y .cpp (implementación).
-- Agregar a mano: MinHeap (cola de prioridad), Dijkstra con el MinHeap, BFS.
-- Mismo campus que data/campus.json (lugares, cruces, distancias, medios, accesible, atajo).
-  Los datos se cargan en el código o desde un .txt; nada de librerías externas ni JSON.
+- Hechos a mano: Cola (BFS), Pila (DFS), MinHeap (Dijkstra) y ListaG (lista de adyacencia).
+- Los datos se cargan en `cpp/Campus.cpp`; nada de librerías externas ni JSON. Las tablas para el informe están en
+  `docs/DATOS_GRAFO.md`: si cambia uno, cambiar el otro.
+- Los tres caminos de la Puerta del Barrio Chino son no accesibles (tiene una grada). Con el filtro queda aislada: es
+  la prueba de componente desconectada. En la web sí se permiten, con aviso.
+- Requisitos de la guía del Ing. (resumen en docs/GUIA_PROYECTO.md):
+  - PROHIBIDO usar contenedores STL (vector, list, queue, stack, map, pair, etc.). Cola, pila,
+    MinHeap y listas hechas a mano con arreglos dinámicos o nodos. Sí se puede usar std::string.
+  - BFS (con cola propia) y DFS (con pila propia) desde un vértice elegido, mostrando el orden
+    de visita y el nivel de cada vértice en BFS. Es lo obligatorio; Dijkstra es el extra.
+  - La guía pide entre 6 y 10 vértices aproximadamente: el grafo tiene 10 vértices.
+  - Mostrar conexiones, vecinos directos, grado de un vértice, si existe camino entre dos
+    vértices y vértices no alcanzables (con el filtro de accesibilidad se forma una componente
+    desconectada: sirve para la prueba recomendada).
+  - Exportar nodos y aristas a CSV para dibujar el grafo en Gephi.
 - Menú con validaciones (cin.fail / cin.clear / cin.ignore), sin `<limits>`.
-- La web y el C++ deben dar la misma ruta y distancia para el mismo origen, destino y medio.
-- Los datos están en `cpp/Campus.cpp`. Si se cambia `data/campus.json` (por ejemplo, un atajo nuevo), agregar
-  el mismo `agregarCamino(...)` ahí, en el mismo orden, y comparar las rutas.
 - El código y los textos del C++ van sin tildes ni ñ: Dev-C++ 5.11 y la consola los muestran mal.
 
 ## Qué es
@@ -115,6 +130,7 @@ proyecto_est/
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
 ├── cpp/                 proyecto de consola en C++ (parte principal)
+├── docs/                guía del Ing., datos del grafo para el informe y QR de la web
 ├── pruebas/pruebas.js   pruebas en consola (node pruebas/pruebas.js)
 ├── .nojekyll            GitHub Pages sirve los archivos tal cual
 ├── vendor/              Leaflet y la letra, guardados en el proyecto

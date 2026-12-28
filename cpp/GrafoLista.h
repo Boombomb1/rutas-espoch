@@ -1,6 +1,6 @@
 // GrafoLista.h
 // TDA Grafo ponderado implementado con Lista de Adyacencia
-// Es un multigrafo: entre dos vertices puede haber varios arcos (uno a pie y otro en vehiculo)
+// Es NO dirigido (cada camino se guarda en los dos sentidos) y ponderado (peso = metros)
 #ifndef _GRAFOLISTA_H
 #define _GRAFOLISTA_H
 
@@ -34,7 +34,7 @@ public:												//metodos publicos de la clase GrafoLista
 	NodoG* getPrimerArco(int va);					//primer arco de la lista de adyacencia del vertice va
 
 	//MATRIZ DE ADYACENCIA: la genera a partir de las listas. matriz[i][j] = metros de i a j (0 = no hay camino)
-	//Debe tener getNumVerts() filas y columnas. Si hay varios caminos entre dos vertices, guarda el mas corto
+	//Debe tener getNumVerts() filas y columnas
 	void generarMatriz(int** matriz);
 
 	//DIJKSTRA: ruta mas rapida. Llena ruta[] con los vertices y arcoRuta[] con el arco usado para llegar a cada uno
@@ -42,8 +42,15 @@ public:												//metodos publicos de la clase GrafoLista
 	int dijkstra(int origen, int destino, int medio, bool soloAccesible,
 	             int ruta[], NodoG* arcoRuta[], double &tiempo);
 
-	//BFS: llena orden[] con los vertices alcanzables, en el orden en que se visitan. Devuelve cuantos son
-	int bfs(int inicio, int medio, bool soloAccesible, int orden[]);
+	//BFS con cola: llena orden[] con los vertices en el orden de visita y nivel[] con el nivel de cada vertice
+	//(caminos recorridos desde el inicio; -1 = no alcanzable). Devuelve cuantos vertices visito
+	int bfs(int inicio, int medio, bool soloAccesible, int orden[], int nivel[]);
+
+	//DFS con pila: llena orden[] con los vertices en el orden de visita. Devuelve cuantos vertices visito
+	int dfs(int inicio, int medio, bool soloAccesible, int orden[]);
+
+	int grado(int va);								//cantidad de caminos que tocan al vertice va (-1 si no existe)
+	bool existeCamino(int va, int vb, int medio, bool soloAccesible);	//true si se puede llegar de va a vb
 };
 
 #endif

@@ -28,7 +28,6 @@ public:									//publicos: metodos
 	MinHeap(int cap);					//constructor con la capacidad inicial
 	~MinHeap();							//destructor: libera los arreglos
 	bool estaVacio();					//true si no hay elementos
-	int getCantidad();					//devuelve cuantos elementos hay
 	void insertar(int valor, double prioridad);	//agrega un elemento: O(log n)
 	int extraerMin();					//saca el valor de menor prioridad (-1 si esta vacio): O(log n)
 };

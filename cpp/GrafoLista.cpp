@@ -2,6 +2,8 @@
 // Implementacion del TDA Grafo con Lista de Adyacencia, Dijkstra y BFS
 #include "GrafoLista.h"
 #include "MinHeap.h"
+#include "Cola.h"
+#include "Pila.h"
 
 const double INFINITO = 1e18;						//tiempo inicial de los vertices a los que aun no se llega
 
@@ -101,10 +103,7 @@ void GrafoLista::generarMatriz(int** matriz) {
 			matriz[i][j] = 0;						//al inicio no hay ningun camino
 		}
 		for (NodoG* p = getPrimerArco(i); p != NULL; p = p->getPunt()) {	//recorre la lista del vertice i
-			int j = p->getNumDestino();				//columna que le toca a este arco
-			if (matriz[i][j] == 0 || p->getPeso() < matriz[i][j]) {	//es el primero, o es mas corto que el anterior
-				matriz[i][j] = p->getPeso();		//guarda la distancia
-			}
+			matriz[i][p->getNumDestino()] = p->getPeso();	//la columna es el destino del arco
 		}
 	}
 }
@@ -181,36 +180,101 @@ int GrafoLista::dijkstra(int origen, int destino, int medio, bool soloAccesible,
 }
 
 // BFS (RECORRIDO EN ANCHURA)
-// Visita primero los vecinos directos, luego los vecinos de esos, y asi sucesivamente.
-// Usa una COLA (primero en entrar, primero en salir) y un vector de visitados. Costo: O(V + E).
-int GrafoLista::bfs(int inicio, int medio, bool soloAccesible, int orden[]) {
-	int total = getNumVerts();						//cantidad de vertices del grafo
-	int frente = 0;									//posicion del siguiente que sale de la cola
-	int fin = 0;									//posicion donde entra el siguiente a la cola
+// Visita primero los vecinos directos (nivel 1), luego los vecinos de esos (nivel 2), y asi sucesivamente.
+// Usa una COLA y marca los visitados para no repetirlos ni quedarse dando vueltas en un ciclo. Costo: O(V + E).
+// El nivel cuenta caminos, no metros: BFS no da la ruta mas corta en distancia (para eso esta Dijkstra).
+int GrafoLista::bfs(int inicio, int medio, bool soloAccesible, int orden[], int nivel[]) {
+	int cantidad = 0;								//vertices visitados
+	Cola cola;										//vertices descubiertos que esperan su turno
 
-	if ((inicio < 0) || (inicio >= total)) {		//vertice incorrecto
+	for (int i = 0; i < getNumVerts(); i++) {		//al inicio ninguno esta visitado
+		nivel[i] = -1;								//nivel -1 = no visitado
+	}
+	if ((inicio < 0) || (inicio >= getNumVerts())) {	//vertice incorrecto
 		return 0;
 	}
-	bool* visitado = new bool[total];				//marca los vertices que ya entraron a la cola
-	for (int i = 0; i < total; i++) {				//al inicio ninguno esta visitado
-		visitado[i] = false;
-	}
-	visitado[inicio] = true;						//el inicio es el primero en entrar
-	orden[fin] = inicio;							//orden[] sirve de cola: los que salen se quedan guardados
-	fin++;
+	nivel[inicio] = 0;								//el inicio esta en el nivel 0
+	cola.encolar(inicio);							//es el primero en entrar
 
-	while (frente < fin) {							//repetir mientras la cola tenga elementos
-		int actual = orden[frente];					//sale el primero de la cola
-		frente++;
+	while (!cola.estaVacia()) {						//repetir mientras la cola tenga elementos
+		int actual = cola.desencolar();				//sale el primero de la cola
+		orden[cantidad] = actual;					//se registra la visita
+		cantidad++;
 		for (NodoG* p = getPrimerArco(actual); p != NULL; p = p->getPunt()) {	//recorre sus vecinos
 			int vecino = p->getNumDestino();
-			if (p->sePuedeUsar(medio, soloAccesible) && !visitado[vecino]) {	//se puede pasar y es nuevo
-				visitado[vecino] = true;			//lo marca para no repetirlo
-				orden[fin] = vecino;				//entra al final de la cola
-				fin++;
+			if (p->sePuedeUsar(medio, soloAccesible) && nivel[vecino] == -1) {	//se puede pasar y es nuevo
+				nivel[vecino] = nivel[actual] + 1;	//esta un nivel mas lejos que el actual (queda visitado)
+				cola.encolar(vecino);				//espera su turno al final de la cola
 			}
 		}
 	}
+	return cantidad;								//incluye el inicio
+}
+
+// DFS (RECORRIDO EN PROFUNDIDAD)
+// Avanza por un camino hasta donde se pueda; cuando no hay vecinos nuevos, regresa al vertice anterior.
+// Usa una PILA: el tope es el vertice donde se esta y debajo queda el camino para regresar.
+int GrafoLista::dfs(int inicio, int medio, bool soloAccesible, int orden[]) {
+	int cantidad = 0;								//vertices visitados
+	Pila pila;										//camino desde el inicio hasta el vertice actual
+
+	if ((inicio < 0) || (inicio >= getNumVerts())) {	//vertice incorrecto
+		return 0;
+	}
+	bool* visitado = new bool[getNumVerts()];		//marca los vertices ya visitados
+	for (int i = 0; i < getNumVerts(); i++) {		//al inicio ninguno esta visitado
+		visitado[i] = false;
+	}
+	visitado[inicio] = true;						//se visita el inicio
+	orden[cantidad] = inicio;
+	cantidad++;
+	pila.apilar(inicio);
+
+	while (!pila.estaVacia()) {						//repetir mientras haya camino para regresar
+		int actual = pila.verTope();				//vertice donde se esta (no se saca todavia)
+		int siguiente = -1;							//primer vecino sin visitar (-1 = no hay)
+
+		for (NodoG* p = getPrimerArco(actual); p != NULL && siguiente == -1; p = p->getPunt()) {	//lo busca
+			if (p->sePuedeUsar(medio, soloAccesible) && !visitado[p->getNumDestino()]) {
+				siguiente = p->getNumDestino();		//encontrado: termina el ciclo
+			}
+		}
+		if (siguiente != -1) {						//hay por donde avanzar
+			visitado[siguiente] = true;				//se visita el vecino
+			orden[cantidad] = siguiente;
+			cantidad++;
+			pila.apilar(siguiente);					//ahora se esta en ese vecino
+		} else {									//no hay vecinos nuevos
+			pila.desapilar();						//regresa al vertice anterior
+		}
+	}
 	delete[] visitado;								//libera el vector de apoyo
-	return fin;										//cantidad de vertices alcanzables (incluye el inicio)
+	return cantidad;								//incluye el inicio
+}
+
+// GRADO: como el grafo no es dirigido, es la cantidad de nodos de su lista de adyacencia
+int GrafoLista::grado(int va) {
+	int cantidad = 0;								//contador de arcos
+
+	if ((va < 0) || (va >= getNumVerts())) {		//numero de vertice incorrecto
+		return -1;
+	}
+	for (NodoG* p = getPrimerArco(va); p != NULL; p = p->getPunt()) {	//recorre la lista
+		cantidad++;
+	}
+	return cantidad;
+}
+
+// EXISTE CAMINO: hay camino de va a vb si BFS desde va llega a vb
+bool GrafoLista::existeCamino(int va, int vb, int medio, bool soloAccesible) {
+	if ((va < 0) || (va >= getNumVerts()) || (vb < 0) || (vb >= getNumVerts())) {	//vertices incorrectos
+		return false;
+	}
+	int* orden = new int[getNumVerts()];			//orden de visita (aqui no se usa)
+	int* nivel = new int[getNumVerts()];			//nivel de cada vertice
+	bfs(va, medio, soloAccesible, orden, nivel);	//recorre desde va
+	bool existe = (nivel[vb] != -1);				//-1 = no se llego
+	delete[] orden;									//libera los vectores
+	delete[] nivel;
+	return existe;
 }

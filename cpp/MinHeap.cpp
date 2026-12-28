@@ -88,10 +88,6 @@ bool MinHeap::estaVacio() {				//devuelve true si no hay elementos
 	return n == 0;
 }
 
-int MinHeap::getCantidad() {			//devuelve cuantos elementos hay
-	return n;
-}
-
 void MinHeap::insertar(int valor, double prioridad) {	//agrega un elemento
 	if (n == capacidad) {				//no queda espacio
 		redimensionar();				//duplica los arreglos
