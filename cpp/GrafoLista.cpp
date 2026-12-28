@@ -92,6 +92,23 @@ NodoG* GrafoLista::getPrimerArco(int va) {			//devuelve el primer arco que sale 
 	return arcos[va]->getPrimero();
 }
 
+// MATRIZ DE ADYACENCIA
+// Fila = vertice de origen, columna = vertice de destino. Ocupa O(V^2) aunque casi todo sea 0;
+// la lista ocupa O(V + E), por eso Dijkstra y BFS trabajan con la lista.
+void GrafoLista::generarMatriz(int** matriz) {
+	for (int i = 0; i < getNumVerts(); i++) {		//recorre las filas
+		for (int j = 0; j < getNumVerts(); j++) {	//recorre las columnas
+			matriz[i][j] = 0;						//al inicio no hay ningun camino
+		}
+		for (NodoG* p = getPrimerArco(i); p != NULL; p = p->getPunt()) {	//recorre la lista del vertice i
+			int j = p->getNumDestino();				//columna que le toca a este arco
+			if (matriz[i][j] == 0 || p->getPeso() < matriz[i][j]) {	//es el primero, o es mas corto que el anterior
+				matriz[i][j] = p->getPeso();		//guarda la distancia
+			}
+		}
+	}
+}
+
 // DIJKSTRA CON MINHEAP
 // Peso de un arco = distancia / velocidad del medio = segundos que toma recorrerlo.
 // Siempre se procesa el vertice pendiente con menor tiempo acumulado. Como no hay pesos negativos,

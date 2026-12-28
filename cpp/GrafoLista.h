@@ -33,6 +33,10 @@ public:												//metodos publicos de la clase GrafoLista
 	NodoG* setArco(TipoG a, TipoG b, int metros);
 	NodoG* getPrimerArco(int va);					//primer arco de la lista de adyacencia del vertice va
 
+	//MATRIZ DE ADYACENCIA: la genera a partir de las listas. matriz[i][j] = metros de i a j (0 = no hay camino)
+	//Debe tener getNumVerts() filas y columnas. Si hay varios caminos entre dos vertices, guarda el mas corto
+	void generarMatriz(int** matriz);
+
 	//DIJKSTRA: ruta mas rapida. Llena ruta[] con los vertices y arcoRuta[] con el arco usado para llegar a cada uno
 	//Los dos vectores deben tener getMaxVerts() espacios. Devuelve cuantos vertices tiene la ruta (0 = no hay)
 	int dijkstra(int origen, int destino, int medio, bool soloAccesible,

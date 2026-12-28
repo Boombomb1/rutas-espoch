@@ -223,6 +223,54 @@ void mostrarVecinos(Campus &campus) {
 	}
 }
 
+// Opcion 6: genera y muestra la matriz de adyacencia
+void mostrarMatriz(GrafoLista &g) {
+	const int COLUMNAS = 14;			//columnas por parte, para que quepa en la consola
+	int n = g.getNumVerts();			//la matriz es de n x n
+	int** matriz = new int*[n];			//vector de filas
+
+	for (int i = 0; i < n; i++) {		//reserva cada fila
+		matriz[i] = new int[n];
+	}
+	g.generarMatriz(matriz);			//la llena a partir de las listas
+
+	cout << "\n--- MATRIZ DE ADYACENCIA (" << n << " x " << n << ") ---\n";
+	cout << "Numero de cada vertice:\n";
+	for (int i = 0; i < n; i++) {
+		cout << setw(4) << i + 1 << " = " << g.getVertice(i).getDato() << "\n";
+	}
+	cout << "\nCada celda = metros del camino directo mas corto, con cualquier medio.\n";
+	cout << "El punto (.) es un 0: no hay camino directo.\n";
+
+	for (int inicio = 0; inicio < n; inicio = inicio + COLUMNAS) {	//muestra la matriz por partes
+		int fin = inicio + COLUMNAS;	//columna donde termina esta parte
+		if (fin > n) {					//la ultima parte puede ser mas pequena
+			fin = n;
+		}
+		cout << "\nColumnas " << inicio + 1 << " a " << fin << "\n     ";
+		for (int j = inicio; j < fin; j++) {	//encabezado con los numeros de columna
+			cout << setw(5) << j + 1;
+		}
+		cout << "\n     " << string((fin - inicio) * 5, '-') << "\n";
+		for (int i = 0; i < n; i++) {	//recorre las filas
+			cout << setw(3) << i + 1 << " |";
+			for (int j = inicio; j < fin; j++) {	//recorre las columnas de esta parte
+				if (matriz[i][j] == 0) {	//no hay camino directo
+					cout << setw(5) << ".";
+				} else {
+					cout << setw(5) << matriz[i][j];
+				}
+			}
+			cout << "\n";
+		}
+	}
+
+	for (int i = 0; i < n; i++) {		//libera cada fila
+		delete[] matriz[i];
+	}
+	delete[] matriz;					//libera el vector de filas
+}
+
 int main() {
 	Campus campus;						//el constructor deja el campus cargado
 	int op;								//opcion del menu
@@ -234,8 +282,9 @@ int main() {
 		     << "3. Ruta mas corta (Dijkstra)\n"
 		     << "4. Lugares alcanzables desde un punto (BFS)\n"
 		     << "5. Vecinos directos de un lugar\n"
+		     << "6. Ver la matriz de adyacencia\n"
 		     << "0. Salir\n";
-		op = leerEntero("Opcion", 0, 5);
+		op = leerEntero("Opcion", 0, 6);
 
 		if (op == 1) {
 			mostrarLugares(campus);
@@ -247,6 +296,8 @@ int main() {
 			mostrarAlcanzables(campus);
 		} else if (op == 5) {
 			mostrarVecinos(campus);
+		} else if (op == 6) {
+			mostrarMatriz(campus.getGrafo());
 		}
 	} while (op != 0);
 	cout << "Hasta luego.\n";
