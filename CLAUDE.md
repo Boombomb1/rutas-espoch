@@ -30,6 +30,22 @@ Pendiente:
   MinHeap). Está explicado y propuesto; no hacerlo hasta que el grupo diga que sí.
 - Nombre definitivo de la app.
 
+## PARTE PRINCIPAL: proyecto en C++ (.h y .cpp)
+
+Lo que se entrega y se califica es un proyecto de consola en C++ para Dev-C++. La web es un extra
+y ya no se le agregan funciones.
+
+- Carpeta: `cpp/` dentro de este repo. Proyecto Dev-C++ `cpp/RutasESPOCH.dev` con ISO C++11
+  (`CompilerSettings=00000000c0000000000000000`). Debe compilar con g++ 4.9 (TDM-GCC de Dev-C++).
+- Basarse en el código del Ing. (Desktop/ProyRutasListo): Vertice, NodoG, ListaG, GrafoLista.
+  Mismo estilo: clases con atributos privados, setters/getters, comentarios al final de cada línea,
+  NULL, nombres en español. Separar cada clase en .h (declaración) y .cpp (implementación).
+- Agregar a mano: MinHeap (cola de prioridad), Dijkstra con el MinHeap, BFS.
+- Mismo campus que data/campus.json (lugares, cruces, distancias, medios, accesible, atajo).
+  Los datos se cargan en el código o desde un .txt; nada de librerías externas ni JSON.
+- Menú con validaciones (cin.fail / cin.clear / cin.ignore), sin `<limits>`.
+- La web y el C++ deben dar la misma ruta y distancia para el mismo origen, destino y medio.
+
 ## Qué es
 
 App tipo Maps, pero solo del campus de la ESPOCH (Riobamba). El usuario da su ubicación
@@ -203,6 +219,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
 - [ ] 10. Completar el campus real (30 lugares listos; falta el resto de atajos)
 - [ ] 11. (Opcional) Capacitor para APK / iOS
+- [ ] 12. Proyecto C++ en `cpp/` (parte principal, ver arriba)
 
 ## Reglas para Claude Code
 
