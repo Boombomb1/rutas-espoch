@@ -2,9 +2,11 @@
 
 Contexto para Claude Code. Léelo antes de hacer cualquier cosa en esta carpeta.
 
-## Estado (25 de diciembre de 2026)
+## Estado (28 de diciembre de 2026)
 
-La app funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
+El proyecto en C++ (lo que se califica) está terminado y probado; faltan Gephi, el informe y la exposición.
+
+La app web funciona y está publicada: https://boombomb1.github.io/rutas-espoch/
 GitHub Pages publica solo, uno o dos minutos después de cada push a `main`.
 
 Ya tiene: 30 lugares (6 son bares) y 11 cruces, búsqueda del bar más cercano, rutas a pie, en bici y en vehículo, ruta accesible, GPS,
@@ -63,6 +65,33 @@ Lo que se entrega y se califica es un proyecto de consola en C++ para Dev-C++.
   - Exportar nodos y aristas a CSV para dibujar el grafo en Gephi.
 - Menú con validaciones (cin.fail / cin.clear / cin.ignore), sin `<limits>`.
 - El código y los textos del C++ van sin tildes ni ñ: Dev-C++ 5.11 y la consola los muestran mal.
+- Menú: 1 lugares, 2 lista de adyacencia, 3 matriz, 4 BFS, 5 DFS, 6 Dijkstra, 7 vecinos, 8 grado, 9 existe camino,
+  10 no alcanzables, 11 exportar CSV, 0 salir.
+
+### Pruebas (28 de diciembre de 2026)
+
+Las 7 dieron lo esperado. Tabla, interpretación y limitaciones en `docs/PRUEBAS.md`; capturas de la consola real en
+`docs/capturas/`. Si cambian los datos o el menú, repetir las pruebas y las capturas.
+
+| Prueba | Resultado |
+|---|---|
+| 1. Grafo (lista y matriz) | 10 vértices, 18 aristas, matriz simétrica |
+| 2. BFS desde Puerta Principal, a pie | 10 de 10, hasta el nivel 2 |
+| 3. BFS desde Salud Pública, a pie | 10 de 10, hasta el nivel 4 |
+| 4. DFS desde Puerta Principal, a pie | 10 de 10, en otro orden |
+| 5. BFS desde Puerta Principal, solo accesible | 9 de 10; no alcanzable: Puerta del Barrio Chino |
+| 6. Dijkstra de Puerta Principal a La Abejita, a pie | 771 m, 9 min 53 s |
+| 7. Datos no válidos (`abc`, `15`, `2.5`) | Los rechaza y los vuelve a pedir |
+
+Para la defensa (por qué Dijkstra si ya hay BFS): a La Abejita, el camino con menos tramos pasa solo por Bienestar
+(2 caminos, 784 m); Dijkstra va por Bienestar y la Puerta del Barrio Chino (3 caminos, 771 m). BFS cuenta caminos y
+Dijkstra suma el peso.
+
+### Lo que falta para entregar
+
+- Gephi (lo hace el grupo): opción 11 del menú, importar `nodos.csv` como tabla de nodos y `aristas.csv` como tabla de
+  aristas no dirigidas en el mismo espacio de trabajo, mostrar etiquetas y exportar PNG.
+- Datos para la portada del informe: paralelo, nombre completo del Ing. y fecha de entrega. No inventarlos.
 
 ## Qué es
 
@@ -130,7 +159,7 @@ proyecto_est/
 │   └── app.js           interfaz: origen, destino, medio, accesibilidad
 ├── data/campus.json     nodos y aristas del campus
 ├── cpp/                 proyecto de consola en C++ (parte principal)
-├── docs/                guía del Ing., datos del grafo para el informe y QR de la web
+├── docs/                guía del Ing., datos del grafo, pruebas con capturas y QR de la web
 ├── pruebas/pruebas.js   pruebas en consola (node pruebas/pruebas.js)
 ├── .nojekyll            GitHub Pages sirve los archivos tal cual
 ├── vendor/              Leaflet y la letra, guardados en el proyecto
