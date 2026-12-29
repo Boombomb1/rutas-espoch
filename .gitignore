@@ -4,11 +4,3 @@ node_modules/
 Thumbs.db
 .claude/settings.local.json
 .impeccable/*.local.json
-
-# Archivos que genera Dev-C++
-cpp/*.o
-cpp/*.exe
-cpp/*.layout
-cpp/Makefile.win
-cpp/nodos.csv
-cpp/aristas.csv
