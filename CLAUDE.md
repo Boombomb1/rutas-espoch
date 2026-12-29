@@ -39,7 +39,7 @@ Lo que se entrega y se califica es un proyecto de consola en C++ para Dev-C++.
   Principal, Puerta del Barrio Chino, Puerta Posterior, FIE, La Abejita, Biblioteca, FADE, Salud Pública, CASI y Bienestar.
 - El Comedor no va porque actualmente no está en funcionamiento.
 - La web NO se modifica: se queda como está, con el campus completo. Se presenta como un extra hecho con ayuda de
-  la IA a partir de la misma lógica del grafo en C++.
+  la IA; la web y el C++ comparten la misma lógica del grafo.
 
 - Carpeta: `cpp/` dentro de este repo. Proyecto Dev-C++ `cpp/RutasESPOCH.dev` con ISO C++11
   (`CompilerSettings=00000000c0000000000000000`). Debe compilar con g++ 4.9 (TDM-GCC de Dev-C++).
@@ -97,7 +97,7 @@ Guaraca Odalis, López Alejandro, Sánchez Jesús, Suárez Mateo.
 - PWA: `manifest.webmanifest` + `service-worker.js`.
 - Datos del grafo: `data/campus.json`.
 
-## Estructuras de datos (lo que se evalúa en la materia)
+## Estructuras de datos de la web (JavaScript)
 
 Implementarlas a mano, sin librerías de grafos:
 
@@ -235,11 +235,15 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [x] 5. Dibujar la ruta en el mapa con distancia y tiempo estimado
 - [x] 6. Selector de medio de transporte y casilla de accesibilidad
 - [x] 7. Ubicación del usuario (GPS) y nodo más cercano como origen
-- [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (ya está publicada; falta probar en celulares reales)
+- [ ] 8. Publicar en GitHub Pages y probar en Android y iPhone (ya está publicada; falta probarla en celulares antes de la exposición)
 - [x] 9. Convertir en PWA (manifest + service worker + íconos)
-- [ ] 10. Completar el campus real (30 lugares listos; falta el resto de atajos)
-- [ ] 11. (Opcional) Capacitor para APK / iOS
+- [ ] 10. (En pausa) Completar el campus real de la web (30 lugares listos; falta el resto de atajos)
+- [ ] 11. (En pausa, opcional) Capacitor para APK / iOS
 - [x] 12. Proyecto C++ en `cpp/` (parte principal, ver arriba)
+- [ ] 13. Imagen del grafo en Gephi (con nodos.csv y aristas.csv)
+- [ ] 14. Pruebas con capturas: grafo, BFS desde dos lugares, DFS, componente desconectada
+- [ ] 15. Informe (máx. 10 páginas sin anexos, APA 7, estructura de docs/GUIA_PROYECTO.md)
+- [ ] 16. Exposición (demo del C++ y la web como extra con el QR)
 
 ## Reglas para Claude Code
 
