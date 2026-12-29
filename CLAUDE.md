@@ -241,7 +241,7 @@ OpenStreetMap repite nombres y tiene errores; esto es lo correcto:
 - [ ] 11. (En pausa, opcional) Capacitor para APK / iOS
 - [x] 12. Proyecto C++ en `cpp/` (parte principal, ver arriba)
 - [ ] 13. Imagen del grafo en Gephi (con nodos.csv y aristas.csv)
-- [ ] 14. Pruebas con capturas: grafo, BFS desde dos lugares, DFS, componente desconectada
+- [x] 14. Pruebas con capturas: grafo, BFS desde dos lugares, DFS, componente desconectada (docs/PRUEBAS.md)
 - [ ] 15. Informe (máx. 10 páginas sin anexos, APA 7, estructura de docs/GUIA_PROYECTO.md)
 - [ ] 16. Exposición (demo del C++ y la web como extra con el QR)
 
